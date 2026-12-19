@@ -19,7 +19,7 @@ from app.speech import transcribe as speech
 from app.tutor import analysis, claude, exercises, practice, topics
 
 log = logging.getLogger("mind_the_gap")
-KINDS = {"tell", "vocabulary", "grammar", "pronunciation", "fluency", "listen", "roleplay"}
+KINDS = {"tell", "vocabulary", "grammar", "pronunciation", "fluency", "listen", "roleplay", "chat"}
 
 
 def not_found(what: str = "Séance") -> HTTPException:
@@ -47,8 +47,12 @@ def create_session(db: Session, user: User, kind: str, theme: str | None) -> Stu
         raise HTTPException(400, detail={"code": "unsupported_kind", "message": "Type de séance pas encore disponible."})
     settings = auth_service.ensure_settings(db, user)
     theme = theme if theme in topics.bank() else random.choice(settings.themes or ["daily"])
-    if kind in ("listen", "roleplay"):
-        plan = practice.listen_plan(db, user, theme) if kind == "listen" else practice.roleplay_plan(db, user, theme)
+    if kind in ("listen", "roleplay", "chat"):
+        if kind == "chat":
+            from app.tutor import chat
+            plan = chat.chat_plan(db, user, theme)
+        else:
+            plan = practice.listen_plan(db, user, theme) if kind == "listen" else practice.roleplay_plan(db, user, theme)
         s = StudySession(user_id=user.id, kind=kind, theme=theme, topic_id=kind, topic=plan)
         db.add(s)
         db.flush()
@@ -273,6 +277,13 @@ def end_session(db: Session, user: User, s: StudySession) -> dict:
         summary["remarks"] = practice.fluency_remarks(db, user, voice) if voice else []
     if s.kind == "roleplay":
         summary["goal_reached"] = bool(s.topic.get("goal_reached"))
+    if s.kind == "chat":
+        from app.tutor import chat
+        summary["average"] = chat.average(s.topic.get("dialog", []))
+        summary["redone"] = s.topic.get("redone", 0)
+    if s.kind == "grammar" and s.topic.get("lesson_id"):
+        from app.tutor import lessons
+        lessons.finish_practice(db, user, s, summary["correct"], summary["errors"])
     s.status = "done"
     s.ended_at = utcnow()
     s.metrics = summary

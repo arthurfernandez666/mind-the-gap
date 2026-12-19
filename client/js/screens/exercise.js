@@ -38,6 +38,11 @@ export function renderExercise(kind) {
 }
 
 function run(root, kind) {
+  // Séance déjà préparée ailleurs (exercices d'un cours sur mesure)
+  let pending = kind === 'grammar' && state.pendingSession?.kind === 'grammar' ? state.pendingSession : null;
+  const returnTo = pending ? state.returnTo : null;
+  state.pendingSession = null;
+  state.returnTo = null;
   let session = null;
   let box = null;
   let stats = { correct: 0, total: 0 };
@@ -47,7 +52,7 @@ function run(root, kind) {
   const progress = h('span', { class: 'pill line', hidden: true });
   const head = h('div', { class: 'header' },
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('quit'), onclick: quit }, icon('close')),
-    h('h1', { style: 'flex:1;font-size:1.2rem' }, t('sessionTypes')[kind][0]),
+    h('h1', { style: 'flex:1;font-size:1.2rem' }, pending ? pending.topic.title : t('sessionTypes')[kind][0]),
     progress,
   );
   const body = h('div');
@@ -57,7 +62,7 @@ function run(root, kind) {
   function quit() {
     stopSpeaking();
     box?.cancel();
-    navigate('sessions');
+    navigate(returnTo || 'sessions');
   }
 
   function show(...nodes) {
@@ -109,7 +114,8 @@ function run(root, kind) {
   async function load() {
     show(spinner(t('preparing')));
     try {
-      session = await api('POST', '/sessions', { kind });
+      session = pending || await api('POST', '/sessions', { kind });
+      pending = null;
     } catch (err) {
       failed(err, load);
       return;
@@ -372,7 +378,9 @@ function run(root, kind) {
           s ? h('div', {}, h('strong', {}, String(s.cards_created)), h('span', { class: 'small muted' }, t('cardsCreated'))) : null,
         ),
       ),
-      h('button', { class: 'btn primary block', type: 'button', onclick: () => { stats = { correct: 0, total: 0 }; load(); } }, t('anotherSet')),
+      returnTo
+        ? h('button', { class: 'btn primary block', type: 'button', onclick: () => navigate(returnTo) }, t('backToLessons'))
+        : h('button', { class: 'btn primary block', type: 'button', onclick: () => { stats = { correct: 0, total: 0 }; load(); } }, t('anotherSet')),
       h('button', { class: 'btn block', type: 'button', onclick: () => navigate('review') }, t('reviewCards')),
       h('button', { class: 'btn block', type: 'button', onclick: () => navigate('today') }, t('backHome')),
     );

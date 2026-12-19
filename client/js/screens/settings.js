@@ -47,6 +47,18 @@ function toggle(id, label, checked, onchange) {
   );
 }
 
+// Durée du blanc qui envoie la réponse en mode mains libres (1 à 4 s)
+function silenceSlider(value, onchange) {
+  const out = h('output', { for: 'silence' }, `${value.toFixed(1)} s`);
+  let timer;
+  const input = h('input', {
+    type: 'range', id: 'silence', min: '1', max: '4', step: '0.5', value: String(value),
+    oninput: () => { out.textContent = `${Number(input.value).toFixed(1)} s`; },
+    onchange: () => { clearTimeout(timer); timer = setTimeout(() => onchange(Number(input.value)), 150); },
+  });
+  return h('div', {}, h('label', { for: 'silence' }, t('silenceSeconds')), h('div', { class: 'slider-row' }, input, out));
+}
+
 export function renderSettings(root) {
   const s = state.settings;
   const errors = h('div');
@@ -66,6 +78,9 @@ export function renderSettings(root) {
       redraw();
     })),
   );
+
+  const silenceRow = silenceSlider(s.silence_seconds ?? 2, v => patch({ silence_seconds: v }, errors));
+  silenceRow.hidden = !s.hands_free;
 
   // Passkeys
   const pkList = h('ul', { class: 'list' });
@@ -124,6 +139,16 @@ export function renderSettings(root) {
         h('option', { value: 'us', selected: s.accent === 'us' }, t('accentUs')),
         h('option', { value: 'uk', selected: s.accent === 'uk' }, t('accentUk')),
       ),
+    ),
+
+    h('h2', {}, t('settingsHandsFree')),
+    h('div', { class: 'card' },
+      toggle('hands-free', t('handsFree'), s.hands_free, v => {
+        silenceRow.hidden = !v;
+        patch({ hands_free: v }, errors);
+      }),
+      h('p', { class: 'small muted', style: 'margin:0' }, t('handsFreeHelp')),
+      silenceRow,
     ),
 
     h('h2', {}, t('themes')), themeChoices,

@@ -13,13 +13,15 @@ Il est pensé d'abord pour les francophones (explications en français ou en ang
 
 | Séance | Ce que tu fais |
 |---|---|
+| **Conversation libre** | Une vraie conversation ouverte avec l'IA. Chaque message reçoit un score, ses erreurs et une version corrigée ; « Refaire » permet de le redire. À la fin, un débrief montre les types d'erreurs qui reviennent. |
 | **Raconter** | Tu parles 1 à 3 minutes sur un sujet, puis tu reçois un retour détaillé : corrections, version plus naturelle, remarques de prononciation. |
 | **Fluidité 4/3/2** | Tu racontes la même histoire en 4, puis 3, puis 2 minutes ; l'appli mesure ton débit, tes pauses et tes hésitations. |
-| **Conversation** | Un jeu de rôle avec l'IA dans une situation réelle (réunion, hôtel, entretien…), avec de l'aide à la demande et un bilan à la fin. |
+| **Jeu de rôle** | Un jeu de rôle avec l'IA dans une situation réelle (réunion, hôtel, entretien…), avec de l'aide à la demande et un bilan à la fin. |
 | **Écouter et reformuler** | Tu écoutes un court texte phrase par phrase, tu réponds à des questions, puis tu le résumes à l'oral. |
 | **Prononciation** | Paires minimales, accent de mot et *shadowing* sur *tes* mots difficiles. |
 | **Vocabulaire** | Rappel actif de mots et d'expressions, puis réemploi dans une phrase. |
 | **Grammaire ciblée** | Exercices courts construits uniquement à partir de tes erreurs récurrentes. |
+| **Cours sur mesure** | Dans l'onglet Cours, l'appli regroupe tes erreurs par cause (par exemple le present perfect employé comme le passé composé) et propose des cours classés par priorité ; chacun est rédigé à la demande, avec des exercices. |
 | **Réviser** | Tes erreurs deviennent des fiches, planifiées par répétition espacée (FSRS). |
 
 Tu peux répondre à l'oral ou à l'écrit, et régler la vitesse de la voix. Chaque type de séance a sa couleur de ligne, façon plan de métro.

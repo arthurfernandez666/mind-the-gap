@@ -8,7 +8,7 @@ from app.api.deps import current_user
 from app.api.schemas import SettingsPatch, settings_view, user_view
 from app.auth import passkeys, security, service
 from app.data.db import get_db
-from app.data.models import Card, Observation, Passkey, Review, StudySession, Turn, User
+from app.data.models import Card, Lesson, Observation, Passkey, Review, StudySession, Turn, User
 
 router = APIRouter(prefix="/me", tags=["me"])
 
@@ -66,6 +66,8 @@ def export(user: User = Depends(current_user), db: Session = Depends(get_db)):
             for o in mine(Observation)
         ],
         "cards": [card_service.view(c) for c in mine(Card)],
+        "lessons": [{k: getattr(l, k) for k in ("title", "status", "skill_ids", "pattern", "examples", "content", "score")}
+                    for l in mine(Lesson)],
         "reviews": [{"card_id": r.card_id, "rating": r.rating, "at": r.reviewed_at.isoformat()} for r in mine(Review)],
     }
 

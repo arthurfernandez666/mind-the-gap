@@ -55,6 +55,8 @@ class SettingsPatch(BaseModel):
     voice_rate: float | None = Field(default=None, ge=0.5, le=2.0)
     pronunciation_rate: float | None = Field(default=None, ge=0.5, le=2.0)
     session_minutes: int | None = Field(default=None, ge=5, le=60)
+    hands_free: bool | None = None
+    silence_seconds: float | None = Field(default=None, ge=1.0, le=4.0)
     stats_consent: bool | None = None
 
 
@@ -83,6 +85,8 @@ def settings_view(s: UserSettings) -> dict:
         "voice_rate": s.voice_rate,
         "pronunciation_rate": s.pronunciation_rate,
         "session_minutes": s.session_minutes,
+        "hands_free": s.hands_free,
+        "silence_seconds": s.silence_seconds,
         "stats_consent": s.stats_consent,
         "monthly_budget_usd": s.monthly_budget_usd,
         "onboarding_done": s.explanation_lang is not None and s.accent is not None and bool(s.themes),

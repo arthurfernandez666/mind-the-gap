@@ -37,6 +37,8 @@ const PATHS = {
   slow: '<path d="M3 16a8 7 0 0 1 16 0z"/><path d="M7 11.5 11 16M15 11.5 11 16"/><path d="M19 15h1.5a1.5 1.5 0 0 0 0-3H18"/><path d="M6 16v2.5M16 16v2.5"/>',
   redo: '<path d="M4 4v6h6"/><path d="M5 15a8 8 0 1 0 2-8.5L4 10"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  school: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v5"/>',
+  talk: '<path d="M3 4h12v8H7l-4 3z"/><path d="M9 15h8l4 3V8h-3"/>',
   edit: '<path d="M4 20h4L20 8l-4-4L4 16z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
 };

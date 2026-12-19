@@ -13,13 +13,15 @@ It is built for French speakers first (explanations in French or simple English)
 
 | Session | What you do |
 |---|---|
+| **Free conversation** | A real, open conversation with the AI. Each message gets a score, its mistakes and a corrected version; "Redo" lets you say it again. At the end, a review shows the kinds of mistakes you keep making. |
 | **Tell** | Speak for 1–3 minutes on a topic, then get detailed feedback: corrections, a more natural version, pronunciation notes. |
 | **4/3/2 fluency** | Tell the same story in 4, then 3, then 2 minutes; the app tracks speech rate, pauses and hesitations. |
-| **Conversation** | A role play with the AI in a real situation (meeting, hotel, job interview…), with help on demand and a final review. |
+| **Role-play** | A role play with the AI in a real situation (meeting, hotel, job interview…), with help on demand and a final review. |
 | **Listen and retell** | Listen to a short passage sentence by sentence, answer questions, then summarise it out loud. |
 | **Pronunciation** | Minimal pairs, word stress and shadowing on *your* difficult words. |
 | **Vocabulary** | Active recall of words and set phrases, then reuse them in a sentence. |
 | **Targeted grammar** | Short exercises built only from your recurring mistakes. |
+| **Tailored lessons** | In the Lessons tab, the app groups your mistakes by underlying cause (e.g. present perfect used like the French *passé composé*) and proposes lessons ranked by priority; each one is written on demand, with exercises. |
 | **Review** | Your mistakes become flashcards, scheduled with spaced repetition (FSRS). |
 
 You can answer out loud or in writing, and change the voice speed. Each session type has its own line colour, metro-map style.

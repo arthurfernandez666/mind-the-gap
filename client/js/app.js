@@ -14,6 +14,8 @@ import { renderExercise } from './screens/exercise.js';
 import { renderFluency } from './screens/fluency.js';
 import { renderListen } from './screens/listen.js';
 import { renderRoleplay } from './screens/roleplay.js';
+import { renderChat } from './screens/chat.js';
+import { renderLesson, renderLessons } from './screens/lessons.js';
 
 export const state = { user: null, settings: null, offline: false };
 
@@ -24,6 +26,7 @@ const banner = document.getElementById('banner');
 const TABS = [
   ['today', 'home', 'tabToday'],
   ['sessions', 'list', 'tabSessions'],
+  ['lessons', 'school', 'tabLessons'],
   ['review', 'cards', 'tabReview'],
   ['progress', 'chart', 'tabProgress'],
 ];
@@ -42,6 +45,9 @@ const SCREENS = {
   fluency: renderFluency,
   listen: renderListen,
   roleplay: renderRoleplay,
+  chat: renderChat,
+  lessons: renderLessons,
+  lesson: renderLesson,
 };
 
 export function navigate(route) {
@@ -91,7 +97,7 @@ function hideTabs() {
   main.classList.add('no-tabs');
 }
 
-const SESSION_ROUTES = new Set(['tell', 'fluency', 'roleplay', 'listen', 'pronunciation', 'vocabulary', 'grammar']);
+const SESSION_ROUTES = new Set(['tell', 'fluency', 'roleplay', 'chat', 'listen', 'pronunciation', 'vocabulary', 'grammar']);
 
 function screen(fn, withTabs, route) {
   if (withTabs) renderTabs(route); else hideTabs();
@@ -127,6 +133,7 @@ export function render() {
     return;
   }
   let route = hash.replace(/^#\/?/, '') || 'today';
+  if (route.startsWith('lesson/')) route = 'lesson';  // #/lesson/<id> : l'écran lit l'identifiant
   if (!SCREENS[route] || (route === 'admin' && state.user.role !== 'admin')) route = 'today';
   const withTabs = TABS.some(([r]) => r === route);
   screen(SCREENS[route], withTabs, route);
