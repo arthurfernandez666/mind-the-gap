@@ -1,0 +1,12 @@
+# Secrets et données locales
+server/.env
+server/data/
+*.db
+*.db-*
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+# Divers
+.DS_Store
+.claude/settings.local.json
