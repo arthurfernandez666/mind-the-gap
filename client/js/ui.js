@@ -90,3 +90,13 @@ export async function copyText(text, button) {
     /* presse-papiers indisponible : le texte reste sélectionnable */
   }
 }
+
+// Progression façon ligne de métro : stations franchies, station actuelle, stations à venir.
+export function stations(current, total, label = '') {
+  const el = h('div', { class: 'stations', role: 'progressbar', 'aria-valuemin': 1, 'aria-valuemax': total, 'aria-valuenow': current, 'aria-label': label || `${current}/${total}` });
+  for (let i = 1; i <= total; i++) {
+    if (i > 1) el.append(h('span', { class: i <= current ? 'done' : '' }));
+    el.append(h('i', { class: i < current ? 'done' : i === current ? 'now' : '' }));
+  }
+  return el;
+}

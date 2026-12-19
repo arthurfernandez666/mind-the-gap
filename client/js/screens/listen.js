@@ -6,7 +6,7 @@ import { navigate, state } from '../app.js';
 import { answerBox } from '../answer.js';
 import { analysisParts, fill } from '../feedback.js';
 import { t } from '../i18n.js';
-import { busy, h, icon, showError } from '../ui.js';
+import { busy, h, icon, showError, stations } from '../ui.js';
 import { speak, speakButtons, stopSpeaking } from '../voice.js';
 
 const SPEEDS = [0.8, 1, 1.2];
@@ -125,7 +125,7 @@ export function renderListen(root) {
     const q = qs[i];
     box = answerBox({ onSubmit: (a, ms) => answer(i, a, ms) });
     show(
-      h('p', { class: 'center muted small' }, fill(t('questionOf'), { n: i + 1, total: qs.length })),
+      stations(i + 1, qs.length, fill(t('questionOf'), { n: i + 1, total: qs.length })),
       h('div', { class: 'card' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', { style: 'margin:0;font-size:1.15rem' }, q.question), speakButtons(q.question))),
       box.el,
       h('details', { class: 'card' }, h('summary', {}, t('listenAgain')), player()),

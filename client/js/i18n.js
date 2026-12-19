@@ -121,6 +121,10 @@ const STRINGS = {
     err_tutor_unavailable: 'The corrector is not answering right now. Try again in a moment.',
     err_unsupported_kind: 'This session type is not available yet.',
     monthCost: 'Claude this month',
+    quickStart: 'Quick start',
+    linesSpeak: 'Speak',
+    linesListen: 'Listen',
+    linesBuild: 'Build the basics',
     // Exercices
     preparing: 'Preparing your exercises…',
     checking: 'Checking…',
@@ -397,6 +401,10 @@ const STRINGS = {
     err_tutor_unavailable: 'Le correcteur ne répond pas pour le moment. Réessaie dans un instant.',
     err_unsupported_kind: 'Ce type de séance n\'est pas encore disponible.',
     monthCost: 'Claude ce mois-ci',
+    quickStart: 'Pour démarrer',
+    linesSpeak: 'Parler',
+    linesListen: 'Écouter',
+    linesBuild: 'Consolider les bases',
     // Exercices
     preparing: 'Préparation de tes exercices…',
     checking: 'Vérification…',

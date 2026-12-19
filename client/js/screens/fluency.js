@@ -6,7 +6,7 @@ import { navigate } from '../app.js';
 import { analysisParts, fill } from '../feedback.js';
 import { t } from '../i18n.js';
 import { recordingSupported, startRecording } from '../recorder.js';
-import { busy, h, icon, showError } from '../ui.js';
+import { busy, h, icon, showError, stations } from '../ui.js';
 import { speakButtons, stopSpeaking } from '../voice.js';
 
 function fmt(seconds) {
@@ -107,6 +107,7 @@ export function renderFluency(root) {
     const stop = h('button', { class: 'mic on', type: 'button', 'aria-label': t('tapToStop') }, icon('stop'));
     const msg = h('div');
     show(
+      stations(i + 1, session.topic.rounds.length, fill(t('roundOf'), { n: i + 1, total: session.topic.rounds.length })),
       h('p', { class: 'center muted' }, fill(t('roundOf'), { n: i + 1, total: session.topic.rounds.length })),
       h('div', { class: 'card center' }, timer, bar, stop, h('p', { class: 'small muted' }, t('fluencyKeepGoing')), level, msg),
       h('details', { class: 'card' }, h('summary', {}, t('topicReminder')), topicCard()),

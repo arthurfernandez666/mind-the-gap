@@ -104,11 +104,12 @@ export function renderLogin(root) {
   );
 
   root.append(
-    h('div', { class: 'center', style: 'margin:32px 0 24px' },
-      h('img', { src: 'icons/icon.svg', width: 72, height: 72, alt: '' }),
+    h('div', { class: 'hero-brand' },
+      h('img', { src: 'icons/icon.svg', width: 84, height: 84, alt: '' }),
       h('h1', {}, t('appName')),
       h('p', { class: 'muted' }, t('tagline')),
     ),
+    h('div', { class: 'edge', 'aria-hidden': 'true' }),
     errors,
     passkeyBtn,
     passkeyBtn ? h('p', { class: 'center muted small' }, t('or')) : null,

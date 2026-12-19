@@ -91,9 +91,14 @@ function hideTabs() {
   main.classList.add('no-tabs');
 }
 
+const SESSION_ROUTES = new Set(['tell', 'fluency', 'roleplay', 'listen', 'pronunciation', 'vocabulary', 'grammar']);
+
 function screen(fn, withTabs, route) {
   if (withTabs) renderTabs(route); else hideTabs();
   main.replaceChildren();
+  // Couleur de ligne de l'écran (styles.css : main[data-route])
+  if (route) main.dataset.route = route; else delete main.dataset.route;
+  if (SESSION_ROUTES.has(route)) main.dataset.session = ''; else delete main.dataset.session;
   fn(main, route);
   window.scrollTo(0, 0);
 }

@@ -5,7 +5,7 @@ import { api } from '../api.js';
 import { navigate, state } from '../app.js';
 import { answerBox } from '../answer.js';
 import { t } from '../i18n.js';
-import { busy, h, icon, showError } from '../ui.js';
+import { busy, h, icon, showError, stations } from '../ui.js';
 import { speak, speakButtons, stopSpeaking } from '../voice.js';
 
 const SENTENCE_ITEMS = 2;
@@ -44,14 +44,15 @@ function run(root, kind) {
   const explLang = () => state.settings?.explanation_lang || 'en';
   const readExpl = text => { if (state.settings?.read_explanations && text) speak(text, { lang: explLang() }); };
 
-  const progress = h('span', { class: 'pill', hidden: true });
+  const progress = h('span', { class: 'pill line', hidden: true });
   const head = h('div', { class: 'header' },
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('quit'), onclick: quit }, icon('close')),
     h('h1', { style: 'flex:1;font-size:1.2rem' }, t('sessionTypes')[kind][0]),
     progress,
   );
   const body = h('div');
-  root.append(head, body);
+  const line = h('div');
+  root.append(head, line, body);
 
   function quit() {
     stopSpeaking();
@@ -65,9 +66,11 @@ function run(root, kind) {
     window.scrollTo(0, 0);
   }
 
+  // Progression : petit compteur dans l'en-tête et ligne de stations sous l'en-tête (line, plus haut)
   function step(n, total) {
     progress.textContent = total ? `${n}/${total}` : '';
     progress.hidden = !total;
+    line.replaceChildren(total ? stations(n, total, `${n}/${total}`) : '');
   }
 
   // Envoie une réponse (voix ou texte) ; affiche l'attente et les erreurs.

@@ -1,5 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#2b5ea7"/>
-  <path d="M150 170h212a40 40 0 0 1 40 40v100a40 40 0 0 1-40 40H260l-70 52v-52h-40a40 40 0 0 1-40-40V210a40 40 0 0 1 40-40z" fill="#fff"/>
-  <text x="256" y="292" font-family="Helvetica, Arial, sans-serif" font-size="96" font-weight="700" fill="#2b5ea7" text-anchor="middle">EN</text>
+  <rect width="512" height="512" rx="112" fill="#14161b"/>
+  <!-- bulle de parole -->
+  <path d="M136 96h240a40 40 0 0 1 40 40v108a40 40 0 0 1-40 40H262l-62 50v-50h-64a40 40 0 0 1-40-40V136a40 40 0 0 1 40-40z" fill="#ffffff"/>
+  <circle cx="186" cy="190" r="22" fill="#c62839"/>
+  <circle cx="256" cy="190" r="22" fill="#1d5fc9"/>
+  <circle cx="326" cy="190" r="22" fill="#0f7a46"/>
+  <!-- bord de quai jaune, coupé par « the gap » -->
+  <rect x="56" y="372" width="170" height="58" rx="10" fill="#ffc629"/>
+  <rect x="286" y="372" width="170" height="58" rx="10" fill="#ffc629"/>
+  <rect x="56" y="416" width="170" height="14" rx="4" fill="#d9a514"/>
+  <rect x="286" y="416" width="170" height="14" rx="4" fill="#d9a514"/>
 </svg>
