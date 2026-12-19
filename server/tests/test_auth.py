@@ -200,3 +200,11 @@ def test_links_carry_server_address_when_configured(client, monkeypatch):
     get_settings.cache_clear()
     r = client.post(f"{API}/admin/users", json={"email": "bob@example.com"}, headers=auth(admin))
     assert r.json()["invite_link"].endswith("&server=https%3A%2F%2Fmac.tailnet.ts.net")
+
+
+def test_private_network_preflight(client):
+    pre = {"Access-Control-Request-Method": "POST", "Access-Control-Request-Private-Network": "true"}
+    ok = client.options(f"{API}/auth/login", headers=pre | {"Origin": "https://client.test"})
+    assert ok.headers.get("access-control-allow-private-network") == "true"
+    bad = client.options(f"{API}/auth/login", headers=pre | {"Origin": "https://evil.test"})
+    assert "access-control-allow-private-network" not in bad.headers

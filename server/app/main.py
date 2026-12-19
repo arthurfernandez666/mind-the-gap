@@ -50,6 +50,19 @@ def create_app() -> FastAPI:
         max_age=600,
     )
 
+    # Chrome demande une autorisation explicite quand une page publique (github.io)
+    # appelle une adresse privée (le Mac via Tailscale).
+    @app.middleware("http")
+    async def allow_private_network(request: Request, call_next):
+        response = await call_next(request)
+        if (
+            request.method == "OPTIONS"
+            and request.headers.get("access-control-request-private-network") == "true"
+            and request.headers.get("origin", "").rstrip("/") in settings.allowed_origins
+        ):
+            response.headers["Access-Control-Allow-Private-Network"] = "true"
+        return response
+
     @app.exception_handler(AuthError)
     async def auth_error_handler(_: Request, exc: AuthError):
         return JSONResponse({"code": exc.code, "message": exc.message}, status_code=exc.status)

@@ -29,6 +29,19 @@ python3 -m http.server 5173 --directory client
 
 Puis ouvrir http://localhost:5173.
 
+## Accès depuis l'iPhone (Tailscale)
+
+Le client en ligne (GitHub Pages) joint le serveur du Mac par Tailscale, en HTTPS :
+
+1. Installer Tailscale sur le Mac et sur chaque appareil, même réseau Tailscale ; activer MagicDNS et les certificats HTTPS dans la console.
+2. Publier le serveur dans le réseau Tailscale (pas sur Internet) :
+   ```bash
+   tailscale serve --bg 8000
+   ```
+3. Dans `server/.env` : `CLIENT_ORIGINS=https://<compte>.github.io,http://localhost:5173`, `CLIENT_URL=https://<compte>.github.io/mind-the-gap/`, `SERVER_PUBLIC_URL=https://<mac>.<tailnet>.ts.net`.
+
+Les liens d'invitation contiennent l'adresse du serveur : la personne invitée n'a rien à régler.
+
 ## Tests
 
 ```bash
