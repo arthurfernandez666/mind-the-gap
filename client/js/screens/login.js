@@ -9,6 +9,16 @@ import { busy, h, showError } from '../ui.js';
 export function renderLogin(root) {
   const errors = h('div');
 
+  // Serveur injoignable : montrer l'adresse utilisée et proposer de la corriger.
+  function showError2(container, err) {
+    showError(container, err);
+    if (err?.code === 'server_unreachable') {
+      container.append(h('p', { class: 'small muted' }, `${t('serverTried')} ${serverUrl()}`));
+      serverForm.classList.remove('hidden');
+      server.focus();
+    }
+  }
+
   async function afterLogin(data) {
     saveSession(data);
     await loadMe();
@@ -29,7 +39,7 @@ export function renderLogin(root) {
               await afterLogin(await publicApi('POST', '/auth/passkey/login/verify', { challenge_id, credential }));
             } catch (err) {
               if (err?.name === 'NotAllowedError' || err?.name === 'AbortError') return; // annulé par l'utilisateur
-              showError(errors, err);
+              showError2(errors, err);
             }
           }),
       }, t('signInPasskey'))
@@ -46,7 +56,7 @@ export function renderLogin(root) {
         try {
           await afterLogin(await publicApi('POST', '/auth/login', { email: email.value, password: password.value }));
         } catch (err) {
-          showError(errors, err);
+          showError2(errors, err);
         }
       });
     },
@@ -69,7 +79,7 @@ export function renderLogin(root) {
           await publicApi('POST', '/auth/reset/request', { email: forgotEmail.value });
           forgotMsg.replaceChildren(h('p', { class: 'notice ok' }, t('resetSent')));
         } catch (err) {
-          showError(forgotMsg, err);
+          showError2(forgotMsg, err);
         }
       });
     },
@@ -77,15 +87,18 @@ export function renderLogin(root) {
 
   // Adresse du serveur (utile au premier lancement ou si elle change)
   const server = h('input', { type: 'url', id: 'server', value: serverUrl(), inputmode: 'url', autocomplete: 'off' });
+  // Adresse par défaut (localhost) alors que l'appli est ouverte ailleurs : elle n'a jamais été donnée sur cet appareil.
+  const unset = /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(serverUrl()) && !['localhost', '127.0.0.1'].includes(location.hostname);
   const serverForm = h('form', {
-    class: 'card hidden',
+    class: unset ? 'card' : 'card hidden',
     onsubmit: e => {
       e.preventDefault();
       setServerUrl(server.value);
-      serverForm.classList.add('hidden');
+      location.reload();
     },
   },
     h('label', { for: 'server' }, t('serverAddress')), server,
+    unset ? h('p', { class: 'notice warn' }, t('serverUnset')) : null,
     h('p', { class: 'small muted' }, t('serverHelp')),
     h('button', { class: 'btn small', type: 'submit' }, t('save')),
   );
