@@ -130,7 +130,7 @@ export function renderLesson(root) {
       h('p', { class: 'label' }, t('whyItHappens')),
       h('div', { class: 'card' }, h('p', { style: 'margin:0' }, c.why_it_happens)),
       ...c.sections.flatMap((s, i) => [
-        h('p', { class: 'label' }, `${i + 1}. ${s.heading}`),
+        h('p', { class: 'label' }, `${i + 1}. ${s.heading.replace(/^\s*\d+\s*[.)]\s*/, '')}`),
         h('div', { class: 'card' },
           h('p', { style: 'margin-top:0;white-space:pre-line' }, s.text),
           h('ul', { class: 'lesson-examples' }, s.examples.map(e => h('li', {},
