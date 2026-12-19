@@ -1,6 +1,6 @@
 """Routes d'authentification."""
 
-from fastapi import APIRouter, BackgroundTasks, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends, Header
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_user
@@ -56,22 +56,29 @@ def reset_confirm(body: TokenIn, db: Session = Depends(get_db)):
 
 
 @router.post("/passkey/register/options")
-def passkey_register_options(user: User = Depends(current_user), db: Session = Depends(get_db)):
-    return passkeys.registration_options(db, user)
+def passkey_register_options(
+    user: User = Depends(current_user), db: Session = Depends(get_db), origin: str | None = Header(default=None)
+):
+    return passkeys.registration_options(db, user, origin)
 
 
 @router.post("/passkey/register/verify")
-def passkey_register_verify(body: PasskeyVerifyIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    pk = passkeys.verify_registration(db, user, body.challenge_id, body.credential, body.name)
+def passkey_register_verify(
+    body: PasskeyVerifyIn,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+    origin: str | None = Header(default=None),
+):
+    pk = passkeys.verify_registration(db, user, body.challenge_id, body.credential, body.name, origin)
     return passkeys.public_view(pk)
 
 
 @router.post("/passkey/login/options")
-def passkey_login_options(db: Session = Depends(get_db)):
-    return passkeys.authentication_options(db)
+def passkey_login_options(db: Session = Depends(get_db), origin: str | None = Header(default=None)):
+    return passkeys.authentication_options(db, origin)
 
 
 @router.post("/passkey/login/verify")
-def passkey_login_verify(body: ChallengeIn, db: Session = Depends(get_db)):
-    user, tokens = passkeys.verify_authentication(db, body.challenge_id, body.credential)
+def passkey_login_verify(body: ChallengeIn, db: Session = Depends(get_db), origin: str | None = Header(default=None)):
+    user, tokens = passkeys.verify_authentication(db, body.challenge_id, body.credential, origin)
     return session_view(user, tokens)

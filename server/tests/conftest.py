@@ -12,8 +12,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("JWT_SECRET", "x" * 48)
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path}/test.db")
     monkeypatch.setenv("CLIENT_URL", "https://client.test/app/")
-    monkeypatch.setenv("CLIENT_ORIGIN", "https://client.test")
-    monkeypatch.setenv("RP_ID", "client.test")
+    monkeypatch.setenv("CLIENT_ORIGINS", "https://client.test, http://localhost:5173")
     monkeypatch.setenv("SMTP_HOST", "")
 
     from app.config import get_settings

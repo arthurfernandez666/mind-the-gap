@@ -44,7 +44,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Mind the Gap", version="0.1.0", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[settings.client_origin],
+        allow_origins=settings.allowed_origins,
         allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type", "X-Api-Version"],
         max_age=600,

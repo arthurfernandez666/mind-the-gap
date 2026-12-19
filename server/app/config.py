@@ -17,11 +17,14 @@ class Settings(BaseSettings):
     invite_token_hours: int = 72
     reset_token_minutes: int = 30
 
-    # Client (page GitHub Pages) : origine autorisée et adresse publique
-    client_origin: str = "http://localhost:5173"
+    # Pages client autorisées (séparées par des virgules), ex. la page GitHub Pages et la page locale.
+    # Les passkeys sont liées au domaine de la page qui les crée.
+    client_origins: str = "http://localhost:5173"
+    # Adresse du client mise dans les e-mails (invitation, réinitialisation)
     client_url: str = "http://localhost:5173/"
-    # Passkeys : identifiant de site = domaine du client
-    rp_id: str = "localhost"
+    # Adresse publique de ce serveur (ex. https://mon-mac.tailnet.ts.net), ajoutée aux liens envoyés
+    # pour que le client sache quel serveur joindre. Vide = le client garde son adresse par défaut.
+    server_public_url: str = ""
     rp_name: str = "Mind the Gap"
 
     # Base de données
@@ -37,6 +40,11 @@ class Settings(BaseSettings):
     # Limitation des tentatives de connexion
     login_max_attempts: int = 5
     login_window_minutes: int = 15
+
+
+    @property
+    def allowed_origins(self) -> list[str]:
+        return [o.strip().rstrip("/") for o in self.client_origins.split(",") if o.strip()]
 
 
 @lru_cache

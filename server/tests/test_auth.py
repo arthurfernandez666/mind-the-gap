@@ -149,7 +149,8 @@ def test_admin_cannot_delete_self_user_can(client):
 
 def test_passkey_options_and_bad_credential(client):
     admin = login_admin(client)
-    r = client.post(f"{API}/auth/passkey/register/options", headers=auth(admin))
+    page = {"Origin": "https://client.test"}
+    r = client.post(f"{API}/auth/passkey/register/options", headers=auth(admin) | page)
     assert r.status_code == 200
     opts = r.json()["options"]
     assert opts["rp"]["id"] == "client.test"
@@ -157,18 +158,25 @@ def test_passkey_options_and_bad_credential(client):
     bad = client.post(
         f"{API}/auth/passkey/register/verify",
         json={"challenge_id": r.json()["challenge_id"], "credential": {"id": "x", "rawId": "x", "response": {}, "type": "public-key"}},
-        headers=auth(admin),
+        headers=auth(admin) | page,
     )
     assert bad.status_code == 400
     # le défi est à usage unique
     again = client.post(
         f"{API}/auth/passkey/register/verify",
         json={"challenge_id": r.json()["challenge_id"], "credential": {}},
-        headers=auth(admin),
+        headers=auth(admin) | page,
     )
     assert again.status_code == 400
-    login_opts = client.post(f"{API}/auth/passkey/login/options").json()
+    login_opts = client.post(f"{API}/auth/passkey/login/options", headers=page).json()
     assert login_opts["options"]["rpId"] == "client.test"
+
+
+def test_passkey_site_follows_page_and_rejects_unknown_pages(client):
+    local = client.post(f"{API}/auth/passkey/login/options", headers={"Origin": "http://localhost:5173"})
+    assert local.json()["options"]["rpId"] == "localhost"
+    assert client.post(f"{API}/auth/passkey/login/options", headers={"Origin": "https://evil.test"}).status_code == 400
+    assert client.post(f"{API}/auth/passkey/login/options").status_code == 400
 
 
 def test_cors_only_for_client_origin(client):
@@ -182,3 +190,13 @@ def test_cors_only_for_client_origin(client):
         headers={"Origin": "https://evil.test", "Access-Control-Request-Method": "POST"},
     )
     assert ko.headers.get("access-control-allow-origin") is None
+
+
+def test_links_carry_server_address_when_configured(client, monkeypatch):
+    from app.config import get_settings
+
+    admin = login_admin(client)
+    monkeypatch.setenv("SERVER_PUBLIC_URL", "https://mac.tailnet.ts.net/")
+    get_settings.cache_clear()
+    r = client.post(f"{API}/admin/users", json={"email": "bob@example.com"}, headers=auth(admin))
+    assert r.json()["invite_link"].endswith("&server=https%3A%2F%2Fmac.tailnet.ts.net")

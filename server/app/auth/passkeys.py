@@ -1,6 +1,7 @@
 """Passkeys (WebAuthn) : connexion par Face ID, Touch ID ou empreinte."""
 
 import json
+from urllib.parse import urlparse
 from datetime import timedelta
 
 import webauthn
@@ -26,6 +27,15 @@ from app.data.models import Passkey, User, WebAuthnChallenge
 CHALLENGE_LIFETIME = timedelta(minutes=5)
 
 
+def site_for(origin: str | None) -> tuple[str, str]:
+    """Origine de la page qui fait la demande -> (origine attendue, identifiant de site WebAuthn)."""
+    origin = (origin or "").rstrip("/")
+    if origin not in get_settings().allowed_origins:
+        raise AuthError("passkey_failed", "Page non autorisée pour les passkeys.", 400)
+    host = urlparse(origin).hostname or ""
+    return origin, host
+
+
 def _store_challenge(db: Session, kind: str, challenge: bytes, user: User | None) -> str:
     ch = WebAuthnChallenge(
         kind=kind, challenge=challenge, user_id=user.id if user else None,
@@ -48,10 +58,11 @@ def _pop_challenge(db: Session, challenge_id: str, kind: str) -> WebAuthnChallen
     return ch
 
 
-def registration_options(db: Session, user: User) -> dict:
+def registration_options(db: Session, user: User, origin: str | None) -> dict:
     s = get_settings()
+    _, rp_id = site_for(origin)
     options = webauthn.generate_registration_options(
-        rp_id=s.rp_id,
+        rp_id=rp_id,
         rp_name=s.rp_name,
         user_name=user.email,
         user_id=user.id.encode(),
@@ -66,8 +77,8 @@ def registration_options(db: Session, user: User) -> dict:
     return {"challenge_id": challenge_id, "options": json.loads(webauthn.options_to_json(options))}
 
 
-def verify_registration(db: Session, user: User, challenge_id: str, credential: dict, name: str) -> Passkey:
-    s = get_settings()
+def verify_registration(db: Session, user: User, challenge_id: str, credential: dict, name: str, origin: str | None) -> Passkey:
+    expected_origin, rp_id = site_for(origin)
     ch = _pop_challenge(db, challenge_id, "register")
     if ch.user_id != user.id:
         raise AuthError("passkey_failed", "Demande invalide.", 400)
@@ -75,8 +86,8 @@ def verify_registration(db: Session, user: User, challenge_id: str, credential: 
         verified = webauthn.verify_registration_response(
             credential=credential,
             expected_challenge=ch.challenge,
-            expected_rp_id=s.rp_id,
-            expected_origin=s.client_origin,
+            expected_rp_id=rp_id,
+            expected_origin=expected_origin,
             require_user_verification=True,
         )
     except _BAD_RESPONSE as exc:
@@ -95,18 +106,18 @@ def verify_registration(db: Session, user: User, challenge_id: str, credential: 
     return pk
 
 
-def authentication_options(db: Session) -> dict:
-    s = get_settings()
+def authentication_options(db: Session, origin: str | None) -> dict:
+    _, rp_id = site_for(origin)
     # Pas de liste de clés : le navigateur propose les passkeys du site (clés « découvrables »)
     options = webauthn.generate_authentication_options(
-        rp_id=s.rp_id, user_verification=UserVerificationRequirement.REQUIRED
+        rp_id=rp_id, user_verification=UserVerificationRequirement.REQUIRED
     )
     challenge_id = _store_challenge(db, "login", options.challenge, None)
     return {"challenge_id": challenge_id, "options": json.loads(webauthn.options_to_json(options))}
 
 
-def verify_authentication(db: Session, challenge_id: str, credential: dict) -> tuple[User, SessionTokens]:
-    s = get_settings()
+def verify_authentication(db: Session, challenge_id: str, credential: dict, origin: str | None) -> tuple[User, SessionTokens]:
+    expected_origin, rp_id = site_for(origin)
     ch = _pop_challenge(db, challenge_id, "login")
     try:
         raw_id = webauthn.base64url_to_bytes(credential.get("rawId") or credential.get("id", ""))
@@ -121,8 +132,8 @@ def verify_authentication(db: Session, challenge_id: str, credential: dict) -> t
         verified = webauthn.verify_authentication_response(
             credential=credential,
             expected_challenge=ch.challenge,
-            expected_rp_id=s.rp_id,
-            expected_origin=s.client_origin,
+            expected_rp_id=rp_id,
+            expected_origin=expected_origin,
             credential_public_key=pk.public_key,
             credential_current_sign_count=pk.sign_count,
             require_user_verification=True,

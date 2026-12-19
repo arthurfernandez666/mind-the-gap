@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import timedelta
+from urllib.parse import quote
 
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
@@ -32,6 +33,14 @@ def normalize_email(email: str) -> str:
 
 
 # ---------- jetons opaques ----------
+
+def _client_link(kind: str, raw: str) -> str:
+    s = get_settings()
+    link = f"{s.client_url}#{kind}={raw}"
+    if s.server_public_url:
+        link += f"&server={quote(s.server_public_url.rstrip('/'), safe='')}"
+    return link
+
 
 def _issue_token(db: Session, user: User, kind: str, lifetime: timedelta) -> str:
     raw = security.new_opaque_token()
@@ -116,7 +125,7 @@ def create_invite_link(db: Session, user: User) -> str:
     s = get_settings()
     _invalidate_tokens(db, user.id, "invite")
     raw = _issue_token(db, user, "invite", timedelta(hours=s.invite_token_hours))
-    return f"{s.client_url}#invite={raw}"
+    return _client_link("invite", raw)
 
 
 def accept_invite(db: Session, raw: str) -> tuple[User, str, SessionTokens]:
@@ -188,7 +197,7 @@ def create_reset_link(db: Session, user: User) -> str:
     s = get_settings()
     _invalidate_tokens(db, user.id, "reset")
     raw = _issue_token(db, user, "reset", timedelta(minutes=s.reset_token_minutes))
-    return f"{s.client_url}#reset={raw}"
+    return _client_link("reset", raw)
 
 
 def find_active_user(db: Session, email: str) -> User | None:

@@ -1,6 +1,6 @@
 // Point d'entrée : état de l'appli, navigation par l'adresse (#...) et barre d'onglets.
 
-import { api, ApiError, hasSession } from './api.js';
+import { api, ApiError, hasSession, setServerUrl } from './api.js';
 import { setLang, t } from './i18n.js';
 import { h, icon } from './ui.js';
 import { renderLogin } from './screens/login.js';
@@ -89,8 +89,13 @@ function screen(fn, withTabs, route) {
 export function render() {
   const hash = location.hash || '';
   // Liens reçus par e-mail
-  const link = hash.match(/^#(invite|reset)=([A-Za-z0-9_-]+)$/);
+  const link = hash.match(/^#(invite|reset)=([A-Za-z0-9_-]+)(?:&server=([^&]+))?$/);
   if (link) {
+    // Le lien indique quel serveur joindre (adresse Tailscale du Mac)
+    if (link[3]) {
+      const server = decodeURIComponent(link[3]);
+      if (/^https:\/\//.test(server) || /^http:\/\/localhost(:\d+)?$/.test(server)) setServerUrl(server);
+    }
     // Le jeton disparaît tout de suite de l'adresse (et de l'historique)
     history.replaceState(null, '', location.pathname + location.search);
     screen(el => renderCredentials(el, link[1], link[2]), false);
