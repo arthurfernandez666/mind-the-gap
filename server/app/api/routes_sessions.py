@@ -14,14 +14,14 @@ from app.data.db import get_db
 from app.data.models import Card, User
 from app.learner import cards
 from app.speech import transcribe as speech
-from app.tutor import claude, practice, service
+from app.tutor import chat, claude, practice, service
 
 router = APIRouter(tags=["sessions"])
 MAX_UPLOAD = 25 * 1024 * 1024
 
 
 class SessionIn(BaseModel):
-    kind: Literal["tell", "vocabulary", "grammar", "pronunciation", "fluency", "listen", "roleplay"] = "tell"
+    kind: Literal["tell", "vocabulary", "grammar", "pronunciation", "fluency", "listen", "roleplay", "chat"] = "tell"
     theme: str | None = None
 
 
@@ -179,14 +179,39 @@ def answer_voice(
 
 @router.post("/sessions/{session_id}/reply")
 def roleplay_reply(session_id: str, body: ReplyIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    """Conversation : réplique du personnage après le tour de l'apprenant."""
+    """Conversation (jeu de rôle ou libre) : réponse de l'IA après le tour de l'apprenant."""
     s = service.get_session(db, user, session_id)
-    _require(s, "roleplay")
+    if s.kind not in ("roleplay", "chat"):
+        _require(s, "roleplay")
     turn = service.get_turn(db, user, body.turn_id)
     if turn.session_id != s.id:
         raise service.not_found("Réplique")
     try:
-        result = practice.roleplay_reply(db, user, s, turn)
+        result = chat.chat_reply(db, user, s, turn) if s.kind == "chat" else practice.roleplay_reply(db, user, s, turn)
+    except claude.TutorUnavailable as exc:
+        db.commit()
+        raise tutor_down(exc) from exc
+    db.commit()
+    return result
+
+
+@router.post("/sessions/{session_id}/retry")
+def chat_retry(session_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Conversation libre : refaire le dernier échange."""
+    s = service.get_session(db, user, session_id)
+    _require(s, "chat")
+    result = chat.chat_retry(db, user, s)
+    db.commit()
+    return result
+
+
+@router.post("/sessions/{session_id}/debrief")
+def chat_debrief(session_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Conversation libre : reprise détaillée de chaque message et types d'erreurs récurrents."""
+    s = service.get_session(db, user, session_id)
+    _require(s, "chat")
+    try:
+        result = chat.debrief(db, user, s)
     except claude.TutorUnavailable as exc:
         db.commit()
         raise tutor_down(exc) from exc

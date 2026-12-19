@@ -23,6 +23,8 @@
   --l-grammar: #6950a1;       /* violet */
   --l-review: #ffd329;        /* jaune : texte noir */
   --l-daily: #000000;         /* noir */
+  --l-chat: #ee7c0e;          /* orange : texte noir */
+  --l-lesson: #00afad;        /* turquoise : texte noir */
 
   --line: #14161b;           /* ligne par défaut, hors séance : encre et jaune */
   --on-line: #ffd329;
@@ -450,3 +452,37 @@ ul.points li.no { color: var(--muted); }
 /* Gill Sans : graisses plus marquées pour les boutons et étiquettes */
 .btn, .chip, .label, .brand, .pill { font-weight: 700; }
 .timer, .stat strong, .stats strong { font-weight: 600; }
+
+/* ---------------------------------------------------------- Conversation libre, cours (étape 5) */
+[data-route="chat"], [data-line="chat"] { --line: var(--l-chat); --on-line: #000000; }
+[data-route="lessons"], [data-route="lesson"], [data-line="lesson"] { --line: var(--l-lesson); --on-line: #000000; }
+@media (prefers-color-scheme: light) {
+  [data-route="chat"], [data-line="chat"] { --line-text: #8f4a08; }
+  [data-route="lessons"], [data-route="lesson"], [data-line="lesson"] { --line-text: #006968; }
+}
+.exchange { display: flex; flex-direction: column; gap: 6px; }
+.exchange.old { opacity: .45; }
+.exchange.old .bubble.me { text-decoration: line-through; }
+.assess {
+  align-self: flex-end; max-width: 92%; background: var(--surface); border: 1px solid var(--border);
+  border-right: 4px solid var(--line); border-radius: 14px; padding: 8px 12px; font-size: .92rem;
+}
+.assess .row { gap: 8px; }
+.assess-errors { list-style: none; padding: 0; margin: 4px 0 0; }
+.assess-errors li { padding: 3px 0; border-top: 1px dashed var(--border); }
+.assess-errors li:first-child { border-top: none; }
+.wrong-inline { text-decoration: line-through; text-decoration-color: var(--bad); color: var(--muted); }
+.ok-text { color: var(--ok); font-weight: 700; }
+.pill.score { font-variant-numeric: tabular-nums; }
+.card.pattern { border-left: 6px solid var(--line); }
+.lesson-hero {
+  background: var(--line); color: var(--on-line); border-radius: var(--radius); padding: 16px; margin: 4px 0 8px;
+}
+.lesson-hero .label, .lesson-hero h2, .lesson-hero p { color: var(--on-line); }
+.lesson-hero .pill { background: rgba(0, 0, 0, .14); color: var(--on-line); }
+.lesson-examples { list-style: none; padding: 0; margin: 0; }
+.lesson-examples li { padding: 6px 0; border-top: 1px solid var(--border); }
+.lesson-examples li:first-child { border-top: none; }
+.lesson-card h3 { font-size: 1.05rem; }
+.tabs a { min-width: 0; font-size: .68rem; }
+.tabs a svg { padding: 3px 10px; }

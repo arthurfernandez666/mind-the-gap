@@ -106,6 +106,9 @@ class UserSettings(Base):
     voice_rate: Mapped[float] = mapped_column(Float, default=1.0)
     pronunciation_rate: Mapped[float] = mapped_column(Float, default=0.9)
     session_minutes: Mapped[int] = mapped_column(Integer, default=15)
+    # Mains libres : le micro s'arrête seul après un blanc, puis se relance après la réponse lue
+    hands_free: Mapped[bool] = mapped_column(Boolean, default=False)
+    silence_seconds: Mapped[float] = mapped_column(Float, default=2.0)
     stats_consent: Mapped[bool | None] = mapped_column(Boolean)  # None = pas encore demandé
     stats_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     monthly_budget_usd: Mapped[float] = mapped_column(Float, default=5.0)
@@ -257,3 +260,25 @@ class Usage(Base):
     cache_write_tokens: Mapped[int] = mapped_column(Integer, default=0)
     cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class Lesson(Base):
+    """Cours sur mesure : un type d'erreur récurrent, proposé puis rédigé à la demande."""
+
+    __tablename__ = "lessons"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    user_id: Mapped[str] = _user_fk()
+    rank: Mapped[int] = mapped_column(Integer, default=1)  # 1 = le plus prioritaire
+    status: Mapped[str] = mapped_column(String(10), default="proposed")  # proposed | ready | done
+    title: Mapped[str] = mapped_column(String(200))
+    skill_ids: Mapped[list] = mapped_column(JSON, default=list)
+    pattern: Mapped[str] = mapped_column(Text, default="")  # ce qui se passe, en une phrase
+    why: Mapped[str] = mapped_column(Text, default="")  # pourquoi c'est prioritaire
+    examples: Mapped[list] = mapped_column(JSON, default=list)  # [{original, corrected}]
+    errors: Mapped[int] = mapped_column(Integer, default=0)  # erreurs relevées au moment de la proposition
+    content: Mapped[dict] = mapped_column(JSON, default=dict)  # cours rédigé (vide tant que proposé)
+    score: Mapped[float | None] = mapped_column(Float)  # réussite à l'entraînement (0 à 1)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    generated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    practiced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

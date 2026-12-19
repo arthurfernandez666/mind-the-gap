@@ -6,10 +6,10 @@ import { api } from '../api.js';
 import { h, icon } from '../ui.js';
 import { renderReviewSession } from './review.js';
 
-const READY = new Set(['tell', 'fluency', 'roleplay', 'listen', 'pronunciation', 'vocabulary', 'grammar']);
+const READY = new Set(['chat', 'tell', 'fluency', 'roleplay', 'listen', 'pronunciation', 'vocabulary', 'grammar']);
 
 const SESSION_ICONS = {
-  daily: 'sun', tell: 'mic', fluency: 'bolt', roleplay: 'chat',
+  daily: 'sun', chat: 'talk', tell: 'mic', fluency: 'bolt', roleplay: 'chat',
   listen: 'ear', pronunciation: 'spell', vocabulary: 'book', grammar: 'list',
 };
 
@@ -58,8 +58,8 @@ export function renderToday(root) {
       h('span', { class: 'blink', 'aria-hidden': 'true' }), h('span', {}, t('dueCards')), h('span', { class: 'dots', 'aria-hidden': 'true' }), due),
     sessionCard('daily', true),
     h('p', { class: 'label' }, t('quickStart')),
+    sessionCard('chat'),
     sessionCard('tell'),
-    sessionCard('roleplay'),
   );
   api('GET', '/today').then(r => { due.textContent = String(r.cards_due); }).catch(() => { due.textContent = '–'; });
 }
@@ -68,7 +68,7 @@ export function renderSessions(root) {
   root.append(
     header(t('sessionsTitle')),
     h('p', { class: 'label' }, t('linesSpeak')),
-    ...['tell', 'fluency', 'roleplay'].map(k => sessionCard(k)),
+    ...['chat', 'tell', 'fluency', 'roleplay'].map(k => sessionCard(k)),
     h('p', { class: 'label' }, t('linesListen')),
     sessionCard('listen'),
     h('p', { class: 'label' }, t('linesBuild')),

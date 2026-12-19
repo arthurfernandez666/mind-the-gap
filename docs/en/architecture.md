@@ -66,6 +66,12 @@ Take a **Tell** session:
 5. Each mistake becomes an observation in the learner's profile; the important ones become review cards, scheduled with FSRS.
 6. Later exercises (vocabulary, grammar, pronunciation) are generated from the learner's weakest skills.
 
+### Free conversation and tailored lessons
+
+- During a **free conversation**, each message goes to Claude Haiku, which replies and assesses it (score, mistakes, corrected version). Those mistakes are stored as provisional observations; "Redo" removes the last exchange.
+- The **review** at the end is done by Claude Opus on the whole conversation; its observations replace the provisional ones, so nothing is counted twice.
+- **Lessons** (`app/tutor/lessons.py`, table `lessons`): Claude Opus reads the learner's recent grammar, vocabulary and discourse mistakes, groups them by underlying cause and proposes ranked lessons. A lesson's content is written by Opus the first time it is opened, then kept. Its exercises run as a grammar session linked to the lesson, which records the score.
+
 All Claude outputs are validated against a schema (Pydantic) before use.
 
 ## Data and privacy

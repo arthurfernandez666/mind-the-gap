@@ -67,6 +67,12 @@ Prenons une séance **Raconter** :
 5. Chaque erreur devient une observation dans le profil de l'apprenant ; les plus importantes deviennent des fiches de révision, planifiées par FSRS.
 6. Les exercices suivants (vocabulaire, grammaire, prononciation) sont générés à partir des compétences les plus faibles de l'apprenant.
 
+### Conversation libre et cours sur mesure
+
+- Pendant une **conversation libre**, chaque message part chez Claude Haiku, qui répond et l'évalue (score, erreurs, version corrigée). Ces erreurs sont gardées comme observations provisoires ; « Refaire » retire le dernier échange.
+- Le **débrief** de fin est fait par Claude Opus sur toute la conversation ; ses observations remplacent les provisoires, pour ne rien compter deux fois.
+- **Cours** (`app/tutor/lessons.py`, table `lessons`) : Claude Opus lit les erreurs récentes de grammaire, de vocabulaire et de discours, les regroupe par cause et propose des cours classés. Le contenu d'un cours est rédigé par Opus à sa première ouverture, puis conservé. Ses exercices tournent comme une séance de grammaire liée au cours, qui enregistre la note.
+
 Toutes les réponses de Claude sont validées par un schéma (Pydantic) avant usage.
 
 ## Données et confidentialité
