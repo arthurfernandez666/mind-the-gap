@@ -1,0 +1,26 @@
+name: Feature request · Proposer une fonctionnalité
+description: An idea to improve the app · Une idée pour améliorer l'appli
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For open-ended ideas, [Discussions](../discussions) may be a better start.
+        Pour une idée encore floue, les [Discussions](../discussions) sont un meilleur point de départ.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve? · Quel problème cela résout-il ?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea · Ton idée
+    validations:
+      required: true
+  - type: textarea
+    id: research
+    attributes:
+      label: Teaching basis (optional) · Fondement pédagogique (facultatif)
+      description: Research or practice that supports it · Recherches ou pratiques qui l'appuient

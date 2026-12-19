@@ -3,8 +3,8 @@ name: Tests du serveur
 on:
   push:
     paths: ["server/**", ".github/workflows/server-tests.yml"]
+  # Sur toutes les pull requests : la vérification est exigée pour fusionner dans main.
   pull_request:
-    paths: ["server/**"]
 
 permissions:
   contents: read

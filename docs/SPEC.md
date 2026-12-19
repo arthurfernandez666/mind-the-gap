@@ -1,5 +1,7 @@
 # Mind the Gap : cahier des charges (v0.3, questions ouvertes tranchées)
 
+> Document de conception, en français. Documentation en anglais : [docs/en/](en/) · Design document, in French. English docs: [docs/en/](en/).
+
 ## 1. Objectif
 Un **professeur particulier d'anglais oral**, propre à chaque utilisateur :
 1. il propose une séance adaptée (type de travail + thème choisis) ;

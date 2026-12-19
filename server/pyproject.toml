@@ -2,6 +2,7 @@
 name = "mind-the-gap-server"
 version = "0.1.0"
 description = "Serveur de l'appli Mind the Gap : comptes, séances, correction."
+license = "MIT"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "fastapi>=0.115",

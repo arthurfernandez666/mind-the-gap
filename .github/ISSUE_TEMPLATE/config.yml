@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas · Questions et idées
+    url: https://github.com/arthurfernandez666/mind-the-gap/discussions
+    about: Ask a question or discuss an idea · Pose une question ou discute d'une idée
+  - name: Security vulnerability · Faille de sécurité
+    url: https://github.com/arthurfernandez666/mind-the-gap/security/advisories/new
+    about: Report privately · Signale-la en privé

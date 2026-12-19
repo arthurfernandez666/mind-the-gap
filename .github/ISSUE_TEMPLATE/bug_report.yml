@@ -1,0 +1,48 @@
+name: Bug report · Signaler un bug
+description: Something does not work as expected · Quelque chose ne marche pas comme prévu
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English or French are both fine. **Never paste secrets, tokens, `.env` content, or personal transcripts.** Security issue? Use [SECURITY.md](../blob/main/SECURITY.md) instead.
+        Français ou anglais, au choix. **Ne colle jamais de secret, de jeton, de contenu de `.env` ni de transcription personnelle.** Faille de sécurité ? Suis plutôt [SECURITY.md](../blob/main/SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? · Que s'est-il passé ?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce · Étapes pour reproduire
+      placeholder: "1. Open Sessions → Vocabulary\n2. …"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour · Comportement attendu
+  - type: dropdown
+    id: part
+    attributes:
+      label: Part · Partie
+      options:
+        - Client (app / appli)
+        - Server (serveur)
+        - AI feedback quality (qualité des retours de l'IA)
+        - Docs
+        - Not sure (je ne sais pas)
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Device and browser · Appareil et navigateur
+      placeholder: iPhone 15, iOS 26, Safari (installed app)
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots · Journaux ou captures
+      description: Remove any personal data first · Retire d'abord toute donnée personnelle
