@@ -205,6 +205,9 @@ def test_links_carry_server_address_when_configured(client, monkeypatch):
 def test_private_network_preflight(client):
     pre = {"Access-Control-Request-Method": "POST", "Access-Control-Request-Private-Network": "true"}
     ok = client.options(f"{API}/auth/login", headers=pre | {"Origin": "https://client.test"})
+    assert ok.status_code == 200
     assert ok.headers.get("access-control-allow-private-network") == "true"
+    # une page inconnue est refusée : pas d'origine autorisée, donc le navigateur bloque
     bad = client.options(f"{API}/auth/login", headers=pre | {"Origin": "https://evil.test"})
-    assert "access-control-allow-private-network" not in bad.headers
+    assert bad.status_code == 400
+    assert "access-control-allow-origin" not in bad.headers
