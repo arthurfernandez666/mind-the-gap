@@ -19,7 +19,7 @@ dependencies = [
     "fsrs>=6.3.4",
     "pyyaml>=6.0.5",
     "python-multipart>=0.0.37",
-    "av<17",
+    "av<20",
 ]
 
 [dependency-groups]
