@@ -29,14 +29,45 @@ class TutorUnavailable(Exception):
     """Claude ne répond pas (clé absente, panne, crédits épuisés)."""
 
 
+def parse_headers(raw: str) -> dict[str, str]:
+    """« Nom: valeur; Autre: valeur » -> dictionnaire d'en-têtes."""
+    headers = {}
+    for part in raw.split(";"):
+        name, sep, value = part.partition(":")
+        if sep and name.strip():
+            headers[name.strip()] = value.strip()
+    return headers
+
+
+def client_options() -> dict:
+    """Options du client : appel direct à Anthropic, ou via le proxy de l'entreprise."""
+    s = get_settings()
+    options = {"max_retries": 2, "timeout": 90}
+    if s.anthropic_base_url:
+        options["base_url"] = s.anthropic_base_url.rstrip("/")
+    if s.anthropic_auth_token:
+        options["auth_token"] = s.anthropic_auth_token
+    elif s.anthropic_api_key:
+        options["api_key"] = s.anthropic_api_key
+    if s.anthropic_extra_headers:
+        options["default_headers"] = parse_headers(s.anthropic_extra_headers)
+    return options
+
+
 @lru_cache
 def client() -> anthropic.Anthropic:
-    key = get_settings().anthropic_api_key
-    return anthropic.Anthropic(api_key=key or None, max_retries=2, timeout=90)
+    return anthropic.Anthropic(**client_options())
+
+
+def prices(model: str) -> tuple[float, float, float, float]:
+    """Tarif du modèle ; un proxy peut renommer les modèles (ex. « anthropic/claude-haiku-5-5 »)."""
+    if model in PRICES:
+        return PRICES[model]
+    return PRICES["claude-haiku-5-5"] if "haiku" in model.lower() else PRICES["claude-opus-5-5"]
 
 
 def cost(model: str, usage) -> float:
-    p_in, p_out, p_read, p_write = PRICES.get(model, PRICES["claude-opus-5-5"])
+    p_in, p_out, p_read, p_write = prices(model)
     read = getattr(usage, "cache_read_input_tokens", 0) or 0
     write = getattr(usage, "cache_creation_input_tokens", 0) or 0
     return (usage.input_tokens * p_in + usage.output_tokens * p_out + read * p_read + write * p_write) / 1e6
@@ -87,11 +118,14 @@ def structured(db: Session, user: User, *, call: str, model: str, system: str, p
         kwargs["output_config"] = {"effort": "low"}
     else:
         kwargs["output_config"] = {"effort": get_settings().analysis_effort}
+    block = {"type": "text", "text": system}
+    if get_settings().anthropic_prompt_caching:
+        block["cache_control"] = {"type": "ephemeral"}
     try:
         response = client().messages.parse(
             model=model,
             max_tokens=16000,
-            system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
+            system=[block],
             messages=[{"role": "user", "content": prompt}],
             output_format=schema,
             **kwargs,

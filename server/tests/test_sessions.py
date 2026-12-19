@@ -207,3 +207,30 @@ def test_missing_credentials_give_503_not_500(client, monkeypatch):
     turn = client.post(f"{API}/sessions/{s['id']}/turns/text", json={"text": TEXT}, headers=auth(me)).json()
     assert client.post(f"{API}/turns/{turn['id']}/spots", headers=auth(me)).status_code == 503
     assert client.post(f"{API}/turns/{turn['id']}/analysis", headers=auth(me)).status_code == 503
+
+
+def test_client_goes_through_company_proxy(monkeypatch):
+    from app.config import Settings, get_settings
+    from app.tutor import claude
+
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+    monkeypatch.setenv("ADMIN_EMAIL", "admin@example.com")
+    monkeypatch.setenv("JWT_SECRET", "x" * 48)
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://llm-proxy.example.com/anthropic/")
+    monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "proxy-token")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "ignored-when-token")
+    monkeypatch.setenv("ANTHROPIC_EXTRA_HEADERS", "X-Team: english; X-Cost-Center: 42")
+    get_settings.cache_clear()
+    claude.client.cache_clear()
+    try:
+        opts = claude.client_options()
+        assert opts["base_url"] == "https://llm-proxy.example.com/anthropic"
+        assert opts["auth_token"] == "proxy-token" and "api_key" not in opts
+        assert opts["default_headers"] == {"X-Team": "english", "X-Cost-Center": "42"}
+        c = claude.client()
+        assert str(c.base_url).startswith("https://llm-proxy.example.com/anthropic")
+        # un proxy qui renomme les modèles garde le bon tarif
+        assert claude.prices("anthropic/claude-haiku-5-5") == claude.PRICES["claude-haiku-5-5"]
+    finally:
+        get_settings.cache_clear()
+        claude.client.cache_clear()

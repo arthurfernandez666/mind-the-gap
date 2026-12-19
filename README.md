@@ -42,6 +42,14 @@ Le client en ligne (GitHub Pages) joint le serveur du Mac par Tailscale, en HTTP
 
 Les liens d'invitation contiennent l'adresse du serveur : la personne invitée n'a rien à régler.
 
+## Passer par un proxy pour Claude
+
+Les appels à Claude peuvent passer par un proxy d'entreprise compatible avec l'API Messages d'Anthropic : renseigner `ANTHROPIC_BASE_URL`, puis `ANTHROPIC_AUTH_TOKEN` (jeton Bearer) ou `ANTHROPIC_API_KEY`, et au besoin `ANTHROPIC_EXTRA_HEADERS` et les noms de modèles, dans `server/.env`. Vérifier ensuite :
+
+```bash
+cd server && uv run python -m app.tutor.check
+```
+
 ## Tests
 
 ```bash

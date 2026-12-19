@@ -32,6 +32,14 @@ class Settings(BaseSettings):
     max_audio_seconds: int = 240
     # Claude : clé de l'API (sinon la connexion `ant auth login` de la machine)
     anthropic_api_key: str = ""
+    # Passer par un proxy d'entreprise compatible avec l'API Messages d'Anthropic :
+    # adresse de base, jeton envoyé en « Authorization: Bearer » (au lieu de la clé),
+    # et en-têtes supplémentaires au format « Nom: valeur; Autre-Nom: valeur ».
+    anthropic_base_url: str = ""
+    anthropic_auth_token: str = ""
+    anthropic_extra_headers: str = ""
+    # Certains proxys refusent la mise en cache des consignes : la désactiver ici.
+    anthropic_prompt_caching: bool = True
     # Claude : modèles par type d'appel (docs/SPEC.md § 9 bis)
     model_analysis: str = "claude-opus-5-5"
     model_fast: str = "claude-haiku-5-5"
