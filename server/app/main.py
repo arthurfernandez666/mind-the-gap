@@ -10,7 +10,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import routes_admin, routes_auth, routes_me
+from app.api import routes_admin, routes_auth, routes_me, routes_sessions
 from app.auth.service import AuthError, ensure_admin
 from app.config import get_settings
 from app.data import db as database
@@ -69,7 +69,7 @@ def create_app() -> FastAPI:
     def version():
         return {"api": API_VERSION, "server": app.version}
 
-    for router in (routes_auth.router, routes_me.router, routes_admin.router):
+    for router in (routes_auth.router, routes_me.router, routes_admin.router, routes_sessions.router):
         app.include_router(router, prefix="/api/v1")
     return app
 

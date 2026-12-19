@@ -10,6 +10,7 @@ from app.auth import service
 from app.config import get_settings
 from app.data.db import get_db
 from app.data.models import User
+from app.tutor import claude
 from app.ops.mailer import invitation_mail, reset_mail, send_mail
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -30,7 +31,8 @@ def _send_invite(background: BackgroundTasks, user: User, link: str) -> None:
 @router.get("/users")
 def list_users(_: User = Depends(admin_user), db: Session = Depends(get_db)):
     users = db.scalars(select(User).order_by(User.created_at)).all()
-    return [user_view(u) for u in users]
+    # Coût Claude du mois par personne : montants seulement, jamais le contenu.
+    return [user_view(u) | {"month_cost_usd": claude.budget_state(db, u)} for u in users]
 
 
 @router.post("/users", status_code=201)

@@ -6,6 +6,7 @@ import { setLang, t } from '../i18n.js';
 import { createPasskey, deviceName, passkeysSupported } from '../passkey.js';
 import { busy, errorText, h, icon, showError, toast } from '../ui.js';
 import { THEMES, choice } from './welcome.js';
+import { speak as say } from '../voice.js';
 
 const SAMPLE = 'Mind the gap between the train and the platform.';
 
@@ -19,12 +20,7 @@ async function patch(changes, errors) {
 }
 
 function speak(rate) {
-  if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(SAMPLE);
-  u.lang = state.settings.accent === 'uk' ? 'en-GB' : 'en-US';
-  u.rate = rate;
-  speechSynthesis.speak(u);
+  say(SAMPLE, { rate });
 }
 
 function rateSlider(id, label, value, onchange) {

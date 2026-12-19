@@ -13,6 +13,12 @@ dependencies = [
     "pyjwt>=2.10",
     "webauthn>=2.4",
     "email-validator>=2.2",
+    "anthropic>=2.23.0",
+    "faster-whisper>=1.2.1",
+    "fsrs>=6.3.4",
+    "pyyaml>=6.0.5",
+    "python-multipart>=0.0.37",
+    "av<17",
 ]
 
 [dependency-groups]

@@ -1,0 +1,61 @@
+# Taxonomie des compétences et des erreurs (docs/SPEC.md § 7.1).
+# Liste fixe et versionnée : Claude ne peut choisir que ces identifiants.
+version: "2026.1"
+skills:
+  # G. Grammaire
+  g.tense.perfect:      {en: "Present perfect vs past simple", fr: "Present perfect ou prétérit"}
+  g.tense.duration:     {en: "Duration: for / since", fr: "Durée : for / since"}
+  g.tense.simple_cont:  {en: "Simple vs continuous", fr: "Simple ou continu"}
+  g.tense.future:       {en: "Future forms", fr: "Le futur"}
+  g.tense.conditional:  {en: "Conditionals and if", fr: "Conditionnel et if"}
+  g.tense.reported:     {en: "Reported speech, sequence of tenses", fr: "Discours rapporté"}
+  g.verb.form:          {en: "Verb forms (-s, irregulars, participles)", fr: "Forme du verbe (-s, irréguliers)"}
+  g.verb.pattern:       {en: "Verb + -ing / to / base form", fr: "Verbe + -ing / to"}
+  g.verb.modal:         {en: "Modal verbs", fr: "Modaux"}
+  g.question_neg:       {en: "Questions, negatives, do", fr: "Questions, négations, do"}
+  g.passive:            {en: "Passive voice", fr: "Passif"}
+  g.agreement:          {en: "Subject-verb agreement", fr: "Accord sujet-verbe"}
+  g.noun.count:         {en: "Countable / uncountable, plurals", fr: "Dénombrable, pluriel"}
+  g.article:            {en: "Articles (a / the / no article)", fr: "Articles"}
+  g.determiner:         {en: "Quantifiers, possessives", fr: "Quantifieurs, possessifs"}
+  g.pronoun:            {en: "Pronouns", fr: "Pronoms"}
+  g.preposition:        {en: "Prepositions", fr: "Prépositions"}
+  g.word_order:         {en: "Word order", fr: "Ordre des mots"}
+  g.comparison:         {en: "Comparatives, superlatives", fr: "Comparatifs, superlatifs"}
+  g.clause:             {en: "Clauses, relatives, linking", fr: "Subordonnées, relatives"}
+  # L. Vocabulaire
+  l.word_choice:        {en: "Word choice", fr: "Choix du mot"}
+  l.false_friend:       {en: "False friends", fr: "Faux amis"}
+  l.collocation:        {en: "Collocations", fr: "Collocations"}
+  l.phrasal:            {en: "Phrasal verbs", fr: "Verbes à particule"}
+  l.word_form:          {en: "Word formation", fr: "Formation des mots"}
+  l.register:           {en: "Register", fr: "Registre"}
+  l.range:              {en: "Vocabulary range", fr: "Variété du vocabulaire"}
+  l.domain:             {en: "Topic vocabulary", fr: "Vocabulaire du thème"}
+  # P. Prononciation
+  p.vowel.i:            {en: "/ɪ/ vs /iː/ (ship / sheep)", fr: "/ɪ/ ou /iː/ (ship / sheep)"}
+  p.vowel.other:        {en: "Other vowels, diphthongs", fr: "Autres voyelles"}
+  p.vowel.schwa:        {en: "Reduced vowels, schwa", fr: "Voyelles réduites (schwa)"}
+  p.cons.th:            {en: "th sounds /θ/ /ð/", fr: "Les sons th /θ/ /ð/"}
+  p.cons.h:             {en: "The /h/ sound", fr: "Le son /h/"}
+  p.cons.r:             {en: "English /r/", fr: "Le /r/ anglais"}
+  p.cons.final:         {en: "Final sounds (-ed, -s)", fr: "Finales (-ed, -s)"}
+  p.word_stress:        {en: "Word stress", fr: "Accent de mot"}
+  p.sentence_stress:    {en: "Rhythm, weak forms", fr: "Rythme, formes faibles"}
+  p.intonation:         {en: "Intonation", fr: "Intonation"}
+  p.word:               {en: "Word pronunciation", fr: "Prononciation d'un mot"}
+  # F. Fluidité (mesurée)
+  f.rate:               {en: "Speaking rate", fr: "Débit"}
+  f.pauses:             {en: "Long pauses", fr: "Pauses longues"}
+  f.fillers:            {en: "Fillers (um, euh)", fr: "Hésitations (euh)"}
+  f.repairs:            {en: "Restarts and repairs", fr: "Reprises"}
+  f.run_length:         {en: "Length of fluent runs", fr: "Segments sans pause"}
+  # D. Discours et pragmatique
+  d.coherence:          {en: "Coherence and linking", fr: "Cohérence, connecteurs"}
+  d.task:               {en: "Answering the task", fr: "Répondre à la consigne"}
+  d.politeness:         {en: "Politeness, softening", fr: "Politesse, nuances"}
+  d.interaction:        {en: "Interaction", fr: "Interaction"}
+  # W. Écrit (mode écrit uniquement)
+  w.punctuation:        {en: "Punctuation", fr: "Ponctuation"}
+  w.spelling:           {en: "Spelling", fr: "Orthographe"}
+  w.capitalisation:     {en: "Capital letters", fr: "Majuscules"}

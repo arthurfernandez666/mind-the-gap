@@ -70,6 +70,9 @@ export function renderAdmin(root) {
         h('span', {}, h('strong', {}, u.first_name || u.email), u.first_name ? h('span', { class: 'muted small' }, ` · ${u.email}`) : null, u.role === 'admin' ? h('span', { class: 'pill', style: 'margin-left:6px' }, 'admin') : null),
         h('span', { class: `pill ${tone}` }, t(label)),
       ),
+      u.month_cost_usd
+        ? h('p', { class: 'small muted', style: 'margin:4px 0' }, `${t('monthCost')} : $${u.month_cost_usd.spent.toFixed(2)} / $${u.month_cost_usd.budget.toFixed(2)}`)
+        : null,
       actions,
     );
   }

@@ -131,3 +131,129 @@ class AdminAudit(Base):
     target_user_id: Mapped[str | None] = mapped_column(String(32))
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     detail: Mapped[str] = mapped_column(Text, default="")
+
+
+# ---------------------------------------------------------------- Apprentissage
+# Chaque table porte user_id (supprimé en cascade avec le compte).
+
+def _user_fk():
+    return mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+
+
+class StudySession(Base):
+    """Une séance (Raconter, Fluidité…)."""
+
+    __tablename__ = "sessions"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    user_id: Mapped[str] = _user_fk()
+    kind: Mapped[str] = mapped_column(String(20))  # tell | fluency | roleplay | …
+    theme: Mapped[str] = mapped_column(String(20))
+    topic_id: Mapped[str] = mapped_column(String(40), default="")
+    topic: Mapped[dict] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(10), default="open")  # open | done
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    metrics: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class Turn(Base):
+    """Une prise de parole (ou un texte écrit). L'audio n'est pas conservé."""
+
+    __tablename__ = "turns"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    session_id: Mapped[str] = mapped_column(ForeignKey("sessions.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = _user_fk()
+    rank: Mapped[int] = mapped_column(Integer, default=1)
+    role: Mapped[str] = mapped_column(String(10), default="user")  # user | assistant
+    mode: Mapped[str] = mapped_column(String(10), default="voice")  # voice | text
+    text: Mapped[str] = mapped_column(Text, default="")
+    words: Mapped[list] = mapped_column(JSON, default=list)  # [{w, start, end, p}]
+    metrics: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Analysis(Base):
+    """Résultat d'un appel à Claude sur un tour (repérage rapide ou analyse complète)."""
+
+    __tablename__ = "analyses"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    turn_id: Mapped[str] = mapped_column(ForeignKey("turns.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = _user_fk()
+    kind: Mapped[str] = mapped_column(String(10))  # spots | full
+    model: Mapped[str] = mapped_column(String(40))
+    prompt_version: Mapped[str] = mapped_column(String(40))
+    taxonomy_version: Mapped[str] = mapped_column(String(20))
+    result: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Observation(Base):
+    """Une erreur ou un emploi correct relevé, rattaché à une compétence de la taxonomie."""
+
+    __tablename__ = "observations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = _user_fk()
+    turn_id: Mapped[str] = mapped_column(ForeignKey("turns.id", ondelete="CASCADE"), index=True)
+    skill_id: Mapped[str] = mapped_column(String(40), index=True)
+    outcome: Mapped[str] = mapped_column(String(10))  # error | correct
+    operation: Mapped[str] = mapped_column(String(10), default="")
+    severity: Mapped[str] = mapped_column(String(12), default="")
+    origin: Mapped[str] = mapped_column(String(20), default="")
+    original: Mapped[str] = mapped_column(Text, default="")
+    corrected: Mapped[str] = mapped_column(Text, default="")
+    explanation: Mapped[str] = mapped_column(Text, default="")
+    priority: Mapped[bool] = mapped_column(Boolean, default=False)
+    contested: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Card(Base):
+    """Fiche de révision planifiée par FSRS."""
+
+    __tablename__ = "cards"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    user_id: Mapped[str] = _user_fk()
+    skill_id: Mapped[str] = mapped_column(String(40))
+    kind: Mapped[str] = mapped_column(String(15))  # word | expression | sentence | sound | grammar
+    front: Mapped[str] = mapped_column(Text)
+    back: Mapped[str] = mapped_column(Text)
+    note: Mapped[str] = mapped_column(Text, default="")
+    observation_id: Mapped[int | None] = mapped_column(ForeignKey("observations.id", ondelete="SET NULL"))
+    fsrs: Mapped[dict] = mapped_column(JSON, default=dict)
+    due: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    reps: Mapped[int] = mapped_column(Integer, default=0)
+    lapses: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Review(Base):
+    __tablename__ = "reviews"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    card_id: Mapped[str] = mapped_column(ForeignKey("cards.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = _user_fk()
+    rating: Mapped[int] = mapped_column(Integer)  # 1 à revoir, 2 difficile, 3 bon, 4 facile
+    duration_ms: Mapped[int | None] = mapped_column(Integer)
+    reviewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Usage(Base):
+    """Consommation de l'API Claude (sert aux plafonds). Aucun contenu."""
+
+    __tablename__ = "usage"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = _user_fk()
+    call: Mapped[str] = mapped_column(String(20))
+    model: Mapped[str] = mapped_column(String(40))
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    cache_read_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    cache_write_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)

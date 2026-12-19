@@ -1,8 +1,12 @@
-// Les quatre onglets. Les séances arrivent à l'étape 2 de la V1 : pour l'instant, la structure.
+// Les quatre onglets. « Raconter » et les révisions marchent ; les autres séances arrivent aux étapes suivantes.
 
 import { navigate, state } from '../app.js';
 import { t } from '../i18n.js';
+import { api } from '../api.js';
 import { h, icon } from '../ui.js';
+import { renderReviewSession } from './review.js';
+
+const READY = new Set(['tell']);
 
 const SESSION_ICONS = {
   daily: 'sun', tell: 'mic', fluency: 'bolt', roleplay: 'chat',
@@ -23,26 +27,32 @@ function header(title) {
 
 function sessionCard(key, primary = false) {
   const [title, help] = t('sessionTypes')[key];
-  return h('div', { class: 'card' },
+  const ready = READY.has(key);
+  const card = h(ready ? 'button' : 'div', { class: `card ${ready ? 'tappable' : ''}`, type: ready ? 'button' : null, onclick: ready ? () => navigate(key) : null },
     h('div', { class: 'session-type' },
       h('div', { class: 'ico' }, icon(SESSION_ICONS[key])),
       h('div', {},
         h('h3', {}, title),
         h('p', { class: 'muted small' }, help),
-        h('p', { class: 'small muted' }, h('span', { class: 'pill' }, t('comingSoon'))),
+        ready ? null : h('p', { class: 'small muted' }, h('span', { class: 'pill' }, t('comingSoon'))),
       ),
     ),
     primary ? h('button', { class: 'btn primary block', type: 'button', disabled: true, style: 'margin-top:8px' }, icon('play'), t('todayTitle')) : null,
   );
+  return card;
 }
 
 export function renderToday(root) {
   const name = state.user?.first_name;
+  const due = h('strong', {}, '…');
   root.append(
     header(name ? `${t('hello')} ${name}` : t('tabToday')),
+    h('button', { class: 'card tappable row', type: 'button', style: 'justify-content:space-between', onclick: () => navigate('review') },
+      h('span', {}, t('dueCards')), due),
+    sessionCard('tell'),
     sessionCard('daily', true),
-    h('div', { class: 'card row', style: 'justify-content:space-between' }, h('span', {}, t('dueCards')), h('strong', {}, '0')),
   );
+  api('GET', '/today').then(r => { due.textContent = String(r.cards_due); }).catch(() => { due.textContent = '–'; });
 }
 
 export function renderSessions(root) {
@@ -53,7 +63,7 @@ export function renderSessions(root) {
 }
 
 export function renderReview(root) {
-  root.append(header(t('reviewTitle')), h('div', { class: 'card' }, h('p', { class: 'muted' }, t('reviewEmpty'))));
+  renderReviewSession(root, header(t('reviewTitle')));
 }
 
 export function renderProgress(root) {

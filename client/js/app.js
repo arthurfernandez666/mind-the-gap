@@ -9,6 +9,7 @@ import { renderWelcome } from './screens/welcome.js';
 import { renderToday, renderSessions, renderReview, renderProgress } from './screens/home.js';
 import { renderSettings } from './screens/settings.js';
 import { renderAdmin } from './screens/admin.js';
+import { renderTell } from './screens/tell.js';
 
 export const state = { user: null, settings: null, offline: false };
 
@@ -30,6 +31,7 @@ const SCREENS = {
   progress: renderProgress,
   settings: renderSettings,
   admin: renderAdmin,
+  tell: renderTell,
 };
 
 export function navigate(route) {

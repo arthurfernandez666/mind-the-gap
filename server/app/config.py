@@ -26,6 +26,16 @@ class Settings(BaseSettings):
     # pour que le client sache quel serveur joindre. Vide = le client garde son adresse par défaut.
     server_public_url: str = ""
     rp_name: str = "Mind the Gap"
+    # Transcription (faster-whisper, local) : tiny.en, base.en, small.en, medium.en, large-v3-turbo…
+    whisper_model: str = "small.en"
+    whisper_compute_type: str = "int8"
+    max_audio_seconds: int = 240
+    # Claude : clé de l'API (sinon la connexion `ant auth login` de la machine)
+    anthropic_api_key: str = ""
+    # Claude : modèles par type d'appel (docs/SPEC.md § 9 bis)
+    model_analysis: str = "claude-opus-5-5"
+    model_fast: str = "claude-haiku-5-5"
+    analysis_effort: str = "medium"
 
     # Base de données
     database_url: str = "sqlite:///./data/app.db"

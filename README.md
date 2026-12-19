@@ -8,7 +8,7 @@ Un coach personnel d'anglais oral : il te fait parler, corrige ta grammaire, ton
 
 ## État
 
-Version 1, étape 1 (socle) : comptes sur invitation, mot de passe généré, Face ID / Touch ID (passkeys), accueil, réglages, écran admin. Les séances arrivent à l'étape 2.
+Version 1, étapes 1 et 2 : comptes sur invitation, Face ID / Touch ID, réglages, admin ; séance « Raconter » (enregistrement, transcription locale par Whisper, repérage rapide par Claude Haiku, analyse complète par Claude Opus, version plus naturelle, prononciation) ; fiches de révision planifiées par FSRS. L'analyse demande une clé de l'API Claude (`ANTHROPIC_API_KEY` dans `server/.env`).
 
 ## Lancer en local
 

@@ -1,0 +1,330 @@
+# Sujets de la séance « Raconter », par thème (docs/SPEC.md § 6).
+# Chaque sujet : titre, 2-3 questions pour guider, 3 expressions utiles (cachées par défaut).
+daily:
+  - id: daily.weekend
+    title: A weekend you really enjoyed
+    questions:
+      - "Where were you and who were you with?"
+      - "What did you do?"
+      - "Why was it special?"
+    expressions:
+      - "we ended up…"
+      - "it was a nice change from…"
+      - "I'd love to do it again"
+  - id: daily.habit
+    title: A habit you changed
+    questions:
+      - "What was the habit?"
+      - "Why did you decide to change it?"
+      - "How did it go?"
+    expressions:
+      - "I used to…"
+      - "I've got into the habit of…"
+      - "it took me a while to…"
+  - id: daily.news
+    title: A piece of news that caught your attention
+    questions:
+      - "What happened?"
+      - "Why did it interest you?"
+      - "What do you think about it?"
+    expressions:
+      - "according to…"
+      - "what struck me was…"
+      - "it remains to be seen whether…"
+  - id: daily.friend
+    title: Someone who matters to you
+    questions:
+      - "How did you meet?"
+      - "What do you like about them?"
+      - "A memory you share?"
+    expressions:
+      - "we hit it off"
+      - "we have a lot in common"
+      - "I can always count on…"
+travel:
+  - id: travel.trip
+    title: The best trip you have taken
+    questions:
+      - "Where did you go?"
+      - "What did you see and do?"
+      - "What would you do differently?"
+    expressions:
+      - "it's well worth a visit"
+      - "off the beaten track"
+      - "we got lost but…"
+  - id: travel.problem
+    title: A problem you had while travelling
+    questions:
+      - "What went wrong?"
+      - "How did you deal with it?"
+      - "What did you learn?"
+    expressions:
+      - "my flight was cancelled"
+      - "I had to sort it out"
+      - "in the end it worked out"
+  - id: travel.hotel
+    title: Booking and checking into a hotel
+    questions:
+      - "What do you look for in a hotel?"
+      - "Describe a good or bad stay"
+      - "What do you ask at the front desk?"
+    expressions:
+      - "I have a reservation under the name…"
+      - "is breakfast included?"
+      - "could I have a late check-out?"
+  - id: travel.recommend
+    title: A place you would recommend to a visitor
+    questions:
+      - "Where is it?"
+      - "What can people do there?"
+      - "What is the best time to go?"
+    expressions:
+      - "you can't miss…"
+      - "it gets crowded in…"
+      - "make sure you…"
+work:
+  - id: work.role
+    title: Your job and a typical day
+    questions:
+      - "What is your role?"
+      - "What does a normal day look like?"
+      - "What do you enjoy most?"
+    expressions:
+      - "I'm in charge of…"
+      - "I spend most of my time…"
+      - "the best part of my job is…"
+  - id: work.meeting
+    title: A meeting that did not go as planned
+    questions:
+      - "What was the meeting about?"
+      - "What went wrong?"
+      - "How would you run it next time?"
+    expressions:
+      - "we ran out of time"
+      - "we got side-tracked"
+      - "let's put it on the agenda"
+  - id: work.colleague
+    title: Explaining a task to a new colleague
+    questions:
+      - "What is the task?"
+      - "What are the steps?"
+      - "What are the usual mistakes?"
+    expressions:
+      - "the first thing you need to do is…"
+      - "keep in mind that…"
+      - "if in doubt …"
+  - id: work.achievement
+    title: A professional achievement you are proud of
+    questions:
+      - "What was the situation?"
+      - "What did you do?"
+      - "What was the result?"
+    expressions:
+      - "I managed to…"
+      - "it paid off"
+      - "we delivered on time"
+business:
+  - id: business.negotiation
+    title: A negotiation you took part in
+    questions:
+      - "What was at stake?"
+      - "What did each side want?"
+      - "How did it end?"
+    expressions:
+      - "we met halfway"
+      - "that's a deal-breaker"
+      - "we're willing to…"
+  - id: business.pitch
+    title: Pitching a product or service
+    questions:
+      - "What problem does it solve?"
+      - "Who is it for?"
+      - "Why is it better than the alternatives?"
+    expressions:
+      - "it enables you to…"
+      - "unlike our competitors …"
+      - "the main selling point is…"
+  - id: business.project
+    title: A project that went over budget or late
+    questions:
+      - "What was the project?"
+      - "What caused the delay?"
+      - "How did you get it back on track?"
+    expressions:
+      - "we underestimated…"
+      - "the scope kept growing"
+      - "we had to cut corners"
+  - id: business.hiring
+    title: Hiring the right person
+    questions:
+      - "What profile were you looking for?"
+      - "How did you choose?"
+      - "What makes a good hire?"
+    expressions:
+      - "a good fit for the team"
+      - "hands-on experience"
+      - "we shortlisted three candidates"
+finance:
+  - id: finance.budget
+    title: How you manage a budget
+    questions:
+      - "What budget are you responsible for?"
+      - "How do you track spending?"
+      - "What do you do when costs rise?"
+    expressions:
+      - "we're over budget"
+      - "to cut costs"
+      - "it's a worthwhile investment"
+  - id: finance.markets
+    title: A recent change in the economy
+    questions:
+      - "What has changed?"
+      - "Who does it affect?"
+      - "What do you expect next?"
+    expressions:
+      - "interest rates have gone up"
+      - "inflation is easing"
+      - "it has knock-on effects"
+  - id: finance.decision
+    title: An important financial decision
+    questions:
+      - "What was the decision?"
+      - "What options did you compare?"
+      - "Was it the right choice?"
+    expressions:
+      - "weighing up the pros and cons"
+      - "the return on investment"
+      - "in the long run"
+  - id: finance.results
+    title: Presenting quarterly results
+    questions:
+      - "What were the key figures?"
+      - "What went well or badly?"
+      - "What is the outlook?"
+    expressions:
+      - "revenue rose by…"
+      - "compared with the same period last year"
+      - "we expect growth to…"
+tech:
+  - id: tech.incident
+    title: A technical incident you handled
+    questions:
+      - "What broke and what was the impact?"
+      - "How did you find the cause?"
+      - "What did you change afterwards?"
+    expressions:
+      - "the root cause was…"
+      - "we rolled back"
+      - "to prevent it from happening again"
+  - id: tech.architecture
+    title: Explaining how a system works
+    questions:
+      - "What does the system do?"
+      - "What are its main parts?"
+      - "How do they talk to each other?"
+    expressions:
+      - "it sits between…"
+      - "it's in charge of…"
+      - "requests are routed to…"
+  - id: tech.tool
+    title: A tool or technology you would recommend
+    questions:
+      - "What is it?"
+      - "What problem does it solve for you?"
+      - "What are its limits?"
+    expressions:
+      - "it saves us a lot of time"
+      - "the learning curve is steep"
+      - "it doesn't scale well"
+  - id: tech.change
+    title: Rolling out a change in production
+    questions:
+      - "What was the change?"
+      - "How did you plan and test it?"
+      - "What did you tell users?"
+    expressions:
+      - "during the maintenance window"
+      - "we did a phased rollout"
+      - "there was no downtime"
+abroad:
+  - id: abroad.admin
+    title: Dealing with administration abroad
+    questions:
+      - "What did you need to do?"
+      - "What documents were required?"
+      - "What was difficult?"
+    expressions:
+      - "to fill in a form"
+      - "proof of address"
+      - "I had to make an appointment"
+  - id: abroad.doctor
+    title: Seeing a doctor
+    questions:
+      - "What were the symptoms?"
+      - "What did the doctor say?"
+      - "What treatment did you get?"
+    expressions:
+      - "I've had a sore throat for…"
+      - "it hurts when I…"
+      - "I was prescribed…"
+  - id: abroad.housing
+    title: Finding a place to live
+    questions:
+      - "What were you looking for?"
+      - "How did you search?"
+      - "What did you agree with the landlord?"
+    expressions:
+      - "the rent includes…"
+      - "a one-year lease"
+      - "the deposit"
+  - id: abroad.culture
+    title: A cultural difference that surprised you
+    questions:
+      - "What was it?"
+      - "How did you react?"
+      - "How do you see it now?"
+    expressions:
+      - "it took me by surprise"
+      - "back home we…"
+      - "I've got used to it"
+exams:
+  - id: exams.opinion
+    title: "Do the advantages of remote work outweigh the disadvantages?"
+    questions:
+      - "Give your opinion"
+      - "Support it with two reasons and an example"
+      - "Conclude"
+    expressions:
+      - "on the one hand…"
+      - "a case in point is…"
+      - "all things considered …"
+  - id: exams.describe
+    title: Describe a skill you would like to learn
+    questions:
+      - "What is it?"
+      - "Why do you want to learn it?"
+      - "How would you learn it?"
+    expressions:
+      - "I've always wanted to…"
+      - "it would allow me to…"
+      - "the hardest part would be…"
+  - id: exams.compare
+    title: Compare living in a city and in the countryside
+    questions:
+      - "What are the main differences?"
+      - "Which suits you better?"
+      - "Why?"
+    expressions:
+      - "whereas…"
+      - "in contrast"
+      - "it depends on…"
+  - id: exams.problem
+    title: A problem in your town and how to solve it
+    questions:
+      - "What is the problem?"
+      - "What causes it?"
+      - "What solution would you suggest?"
+    expressions:
+      - "one way to tackle this is…"
+      - "this would lead to…"
+      - "local authorities should…"

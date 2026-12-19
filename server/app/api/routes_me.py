@@ -1,13 +1,14 @@
 """Routes du compte connecté : profil, réglages, passkeys, export, suppression."""
 
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_user
 from app.api.schemas import SettingsPatch, settings_view, user_view
 from app.auth import passkeys, security, service
 from app.data.db import get_db
-from app.data.models import Passkey, User
+from app.data.models import Card, Observation, Passkey, Review, StudySession, Turn, User
 
 router = APIRouter(prefix="/me", tags=["me"])
 
@@ -50,10 +51,22 @@ def delete_passkey(passkey_id: str, user: User = Depends(current_user), db: Sess
 @router.get("/export")
 def export(user: User = Depends(current_user), db: Session = Depends(get_db)):
     settings = service.ensure_settings(db, user)
+    from app.learner import cards as card_service
+    from app.tutor import service as tutor
+
+    mine = lambda model: db.scalars(select(model).where(model.user_id == user.id)).all()  # noqa: E731
     return {
         "user": user_view(user),
         "settings": settings_view(settings),
         "passkeys": [passkeys.public_view(p) for p in user.passkeys],
+        "sessions": [tutor.session_view(s) for s in mine(StudySession)],
+        "turns": [{"session_id": t.session_id} | tutor.turn_view(t) for t in mine(Turn)],
+        "observations": [
+            {k: getattr(o, k) for k in ("turn_id", "skill_id", "outcome", "original", "corrected", "explanation", "priority", "contested")}
+            for o in mine(Observation)
+        ],
+        "cards": [card_service.view(c) for c in mine(Card)],
+        "reviews": [{"card_id": r.card_id, "rating": r.rating, "at": r.reviewed_at.isoformat()} for r in mine(Review)],
     }
 
 

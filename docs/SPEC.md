@@ -534,6 +534,11 @@ client/
 └─ js/              api.js, auth.js, recorder.js, player.js, screens/*.js
 ```
 
+### Écarts assumés en V1 (étape 2)
+- **Envoi de l'audio en une fois**, à la fin de la prise de parole (pas encore par morceaux ni par WebSocket). Mesuré sur le Mac : ~1 s de transcription pour 10 s de parole (`small.en`), soit ~15-25 s pour 2-3 minutes. Le découpage par morceaux viendra si l'attente gêne.
+- **Voix du navigateur** (synthèse intégrée, vitesse réglable) en attendant la voix neuronale du serveur.
+- **« À toi de corriger »** : indice par passage souligné ; redire seulement le passage à l'oral viendra plus tard (en attendant, « Redis-le mieux » refait tout le sujet).
+
 ## 10. Phasage proposé
 1. **V1 (moi seul, Mac + Tailscale)** : **tout le cœur pédagogique** : auth complète (invitation, mot de passe, passkey) ; **les 8 types de séance** et tous les thèmes ; test de positionnement ; réponses orales et écrites avec vitesse réglable ; fiches FSRS ; progression. Construite dans cet ordre, pour pouvoir l'utiliser tôt :
    1. socle : auth, réglages, enregistrement + transcription, voix ;

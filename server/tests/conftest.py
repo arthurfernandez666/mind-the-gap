@@ -14,6 +14,11 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("CLIENT_URL", "https://client.test/app/")
     monkeypatch.setenv("CLIENT_ORIGINS", "https://client.test, http://localhost:5173")
     monkeypatch.setenv("SMTP_HOST", "")
+    monkeypatch.setenv("SERVER_PUBLIC_URL", "")
+    # Les tests n'utilisent jamais le fichier .env de la machine
+    from app.config import Settings
+
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
 
     from app.config import get_settings
 
