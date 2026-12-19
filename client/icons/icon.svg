@@ -2,12 +2,12 @@
   <rect width="512" height="512" rx="112" fill="#14161b"/>
   <!-- bulle de parole -->
   <path d="M136 96h240a40 40 0 0 1 40 40v108a40 40 0 0 1-40 40H262l-62 50v-50h-64a40 40 0 0 1-40-40V136a40 40 0 0 1 40-40z" fill="#ffffff"/>
-  <circle cx="186" cy="190" r="22" fill="#c62839"/>
-  <circle cx="256" cy="190" r="22" fill="#1d5fc9"/>
-  <circle cx="326" cy="190" r="22" fill="#0f7a46"/>
+  <circle cx="186" cy="190" r="22" fill="#dc241f"/>
+  <circle cx="256" cy="190" r="22" fill="#0019a8"/>
+  <circle cx="326" cy="190" r="22" fill="#007d32"/>
   <!-- bord de quai jaune, coupé par « the gap » -->
-  <rect x="56" y="372" width="170" height="58" rx="10" fill="#ffc629"/>
-  <rect x="286" y="372" width="170" height="58" rx="10" fill="#ffc629"/>
+  <rect x="56" y="372" width="170" height="58" rx="10" fill="#ffd329"/>
+  <rect x="286" y="372" width="170" height="58" rx="10" fill="#ffd329"/>
   <rect x="56" y="416" width="170" height="14" rx="4" fill="#d9a514"/>
   <rect x="286" y="416" width="170" height="14" rx="4" fill="#d9a514"/>
 </svg>

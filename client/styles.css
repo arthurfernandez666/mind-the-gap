@@ -10,22 +10,22 @@
   --muted: #5e5a52;
   --border: #e2dacb;
   --ink: #14161b;
-  --gap: #ffc629;            /* jaune signature */
+  --gap: #ffd329;            /* jaune signature */
   --on-gap: #14161b;
 
-  /* Couleurs de ligne */
-  --l-tell: #c62839;
-  --l-fluency: #b04e09;
-  --l-roleplay: #7a2e9e;
-  --l-listen: #0f7a46;
-  --l-pronunciation: #1d5fc9;
-  --l-vocabulary: #0a7a82;
-  --l-grammar: #b0246f;
-  --l-review: #8a5a00;
-  --l-daily: #14161b;
+  /* Couleurs de ligne : code couleur des lignes du métro londonien */
+  --l-tell: #dc241f;          /* rouge */
+  --l-fluency: #b26300;       /* brun */
+  --l-roleplay: #9b0056;      /* magenta */
+  --l-listen: #007d32;        /* vert */
+  --l-pronunciation: #0019a8; /* bleu foncé */
+  --l-vocabulary: #0098d4;    /* bleu clair : texte noir */
+  --l-grammar: #6950a1;       /* violet */
+  --l-review: #ffd329;        /* jaune : texte noir */
+  --l-daily: #000000;         /* noir */
 
   --line: #14161b;           /* ligne par défaut, hors séance : encre et jaune */
-  --on-line: #ffc629;
+  --on-line: #ffd329;
 
   --ok: #187a46;
   --ok-bg: #e2f3e9;
@@ -36,7 +36,8 @@
 
   --radius: 18px;
   --shadow: 0 1px 0 var(--border), 0 6px 20px -12px rgba(20, 22, 27, .25);
-  --font: "Avenir Next", Avenir, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Gill Sans : héritière directe de Johnston (la police du métro, propriété de TfL, non distribuable) */
+  --font: "Gill Sans", "Gill Sans MT", "Gill Sans Nova", Calibri, "Avenir Next", Avenir, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light dark;
 }
 
@@ -49,8 +50,10 @@
     --muted: #a8a397;
     --border: #2f323a;
     --ink: #f1ede4;
-    --l-daily: #ffc629;
-    --line: #ffc629;
+    --l-daily: #ffd329;
+    --l-pronunciation: #3355d6;  /* éclairci pour rester visible sur fond sombre */
+    --l-roleplay: #b8186f;
+    --line: #ffd329;
     --on-line: #14161b;
     --ok: #4cc485;
     --ok-bg: #173023;
@@ -85,6 +88,7 @@
 [data-route="tell"], [data-line="tell"], [data-route="fluency"], [data-line="fluency"], [data-route="roleplay"], [data-line="roleplay"],
 [data-route="listen"], [data-line="listen"], [data-route="pronunciation"], [data-line="pronunciation"], [data-route="vocabulary"],
 [data-line="vocabulary"], [data-route="grammar"], [data-line="grammar"], [data-route="review"], [data-line="review"] { --on-line: #ffffff; }
+[data-route="vocabulary"], [data-line="vocabulary"], [data-route="review"], [data-line="review"] { --on-line: #000000; }
 [data-route="tell"], [data-line="tell"] { --line: var(--l-tell); }
 [data-route="fluency"], [data-line="fluency"] { --line: var(--l-fluency); }
 [data-route="roleplay"], [data-line="roleplay"] { --line: var(--l-roleplay); }
@@ -106,6 +110,7 @@ body {
   font-family: var(--font);
   background: var(--bg);
   color: var(--text);
+  font-size: 17px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
@@ -119,9 +124,9 @@ main {
 }
 main.no-tabs { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 
-h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; margin: 8px 0 4px; }
-h2 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.01em; margin: 24px 0 8px; }
-h3 { font-weight: 700; }
+h1 { font-size: 1.9rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.15; margin: 8px 0 4px; }
+h2 { font-size: 1.2rem; font-weight: 600; letter-spacing: 0; margin: 24px 0 8px; }
+h3 { font-weight: 600; }
 p { margin: 8px 0; }
 .muted { color: var(--muted); }
 .small { font-size: .875rem; }
@@ -298,13 +303,13 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, .btn:focus-vi
 /* Panneau d'affichage du quai (révisions) */
 .board {
   display: flex; align-items: center; gap: 8px; width: 100%;
-  background: #14161b; color: #ffc629; border: none; border-radius: 14px; padding: 14px 16px; margin: 12px 0;
+  background: #14161b; color: #ffd329; border: none; border-radius: 14px; padding: 14px 16px; margin: 12px 0;
   font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .92rem; letter-spacing: .08em; text-transform: uppercase;
   cursor: pointer; box-shadow: inset 0 0 0 2px #2a2d35, var(--shadow); text-align: left;
 }
-.board .dots { flex: 1; align-self: flex-end; border-bottom: 2px dotted rgba(255, 198, 41, .45); margin: 0 4px 6px; }
+.board .dots { flex: 1; align-self: flex-end; border-bottom: 2px dotted rgba(255, 176, 0, .45); margin: 0 4px 6px; }
 .board strong { font-size: 1.4rem; }
-.board .blink { width: 8px; height: 8px; border-radius: 50%; background: #ffc629; animation: blink 1.4s steps(2) infinite; }
+.board .blink { width: 8px; height: 8px; border-radius: 50%; background: #ffd329; animation: blink 1.4s steps(2) infinite; }
 @keyframes blink { 50% { opacity: .2; } }
 @media (prefers-reduced-motion: reduce) { .board .blink { animation: none; } }
 
@@ -429,3 +434,19 @@ ul.points li.no { color: var(--muted); }
 .card.line-card.hero.soon { opacity: 1; }
 .card.line-card.hero::before { display: none; }
 .card.line-card.hero { padding-left: 16px; }
+
+/* Texte de ligne lisible sur fond crème pour les couleurs claires */
+@media (prefers-color-scheme: light) {
+  [data-route="vocabulary"], [data-line="vocabulary"] { --line-text: #005e83; }
+  [data-route="review"], [data-line="review"] { --line-text: #735f12; }
+}
+@media (prefers-color-scheme: dark) {
+  [data-route="review"], [data-line="review"] { --line-text: var(--gap); }
+}
+/* Panneau à matrice de points, ambre comme sur les quais */
+.board { color: #ffb000; }
+.board .blink { background: #ffb000; }
+.board .dots { border-bottom-color: rgba(255, 176, 0, .45); }
+/* Gill Sans : graisses plus marquées pour les boutons et étiquettes */
+.btn, .chip, .label, .brand, .pill { font-weight: 700; }
+.timer, .stat strong, .stats strong { font-weight: 600; }
