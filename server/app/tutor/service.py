@@ -16,10 +16,10 @@ from app.config import get_settings
 from app.data.models import Analysis, Card, Observation, StudySession, Turn, User
 from app.learner import cards, taxonomy
 from app.speech import transcribe as speech
-from app.tutor import analysis, claude, exercises, topics
+from app.tutor import analysis, claude, exercises, practice, topics
 
 log = logging.getLogger("mind_the_gap")
-KINDS = {"tell", "vocabulary", "grammar", "pronunciation"}
+KINDS = {"tell", "vocabulary", "grammar", "pronunciation", "fluency", "listen", "roleplay"}
 
 
 def not_found(what: str = "Séance") -> HTTPException:
@@ -47,6 +47,12 @@ def create_session(db: Session, user: User, kind: str, theme: str | None) -> Stu
         raise HTTPException(400, detail={"code": "unsupported_kind", "message": "Type de séance pas encore disponible."})
     settings = auth_service.ensure_settings(db, user)
     theme = theme if theme in topics.bank() else random.choice(settings.themes or ["daily"])
+    if kind in ("listen", "roleplay"):
+        plan = practice.listen_plan(db, user, theme) if kind == "listen" else practice.roleplay_plan(db, user, theme)
+        s = StudySession(user_id=user.id, kind=kind, theme=theme, topic_id=kind, topic=plan)
+        db.add(s)
+        db.flush()
+        return s
     if kind in exercises.KINDS:
         plan = exercises.generate(db, user, kind, theme)
         s = StudySession(user_id=user.id, kind=kind, theme=theme, topic_id=kind, topic=plan)
@@ -62,6 +68,8 @@ def create_session(db: Session, user: User, kind: str, theme: str | None) -> Stu
         )
     )
     topic = topics.pick(theme, recent)
+    if kind == "fluency":
+        topic = {**topic, "rounds": practice.fluency_rounds(db, user)}
     s = StudySession(user_id=user.id, kind=kind, theme=theme, topic_id=topic["id"], topic=topic)
     db.add(s)
     db.flush()
@@ -127,7 +135,7 @@ def _contexts(db: Session, user: User, s: StudySession, turn: Turn) -> tuple[str
     settings = auth_service.ensure_settings(db, user)
     lang = settings.explanation_lang or "en"
     ctx = analysis.learner_context(user.native_language, lang, settings.accent, settings.formality)
-    return lang, f"{ctx}\n{analysis.task_context(s.topic, turn.mode)}"
+    return lang, f"{ctx}\n{analysis.task_context(s.topic, turn.mode, s.kind)}"
 
 
 def _existing(db: Session, turn: Turn, kind: str) -> Analysis | None:
@@ -241,6 +249,7 @@ def end_session(db: Session, user: User, s: StudySession) -> dict:
         select(Observation).where(Observation.turn_id.in_(turn_ids), Observation.outcome == "error")
     ).all() if turn_ids else []
     new_cards = db.scalars(select(Card).where(Card.user_id == user.id, Card.created_at >= s.started_at)).all()
+    turns = [t for t in turns if not t.metrics.get("combined")]
     voice = [t for t in turns if t.mode == "voice"]
     summary = {
         "minutes": round(((utcnow() - aware(s.started_at)).total_seconds()) / 60, 1),
@@ -254,8 +263,16 @@ def end_session(db: Session, user: User, s: StudySession) -> dict:
             {"rank": t.rank, "wpm": t.metrics.get("wpm"), "words": t.metrics.get("words"),
              "priority_errors": sum(1 for o in errors if o.turn_id == t.id and o.priority)}
             for t in turns
-        ] if s.kind == "tell" else [],
+        ] if s.kind in ("tell", "fluency") else [],
     }
+    if s.kind == "fluency":
+        summary["rounds"] = [
+            {k: t.metrics.get(k) for k in ("duration_s", "words", "wpm", "long_pauses", "fillers", "mean_run")}
+            for t in voice
+        ]
+        summary["remarks"] = practice.fluency_remarks(db, user, voice) if voice else []
+    if s.kind == "roleplay":
+        summary["goal_reached"] = bool(s.topic.get("goal_reached"))
     s.status = "done"
     s.ended_at = utcnow()
     s.metrics = summary
@@ -354,5 +371,20 @@ def answer(db: Session, user: User, s: StudySession, *, step: str, index: int, t
             stress = "-".join(x.upper() if i == item["stressed"] else x for i, x in enumerate(item["syllables"]))
             cards.create(db, user, skill_id="p.word", kind="sound", front=f"Say: {item['word']} ({stress})", back=item["word"], note=item["tip"])
         return {"result": "correct" if ok else "wrong", "heard": heard, **check}
+
+    if s.kind == "listen" and step == "question":
+        item = _item(s, "questions", index)
+        turn = _record_answer(db, user, s, mode, heard, words)
+        if exercises.exact_match(heard, item["answers"]):
+            ok, feedback = True, ""
+        else:
+            v = exercises.judge(db, user, f"Listening comprehension. Passage: {s.topic['text']}\nQuestion: {item['question']}",
+                                item["answers"], heard)
+            ok, feedback = v.correct, v.feedback
+        return {"result": "correct" if ok else "wrong", "heard": heard, "expected": item["answers"][:1], "feedback": feedback}
+
+    if s.kind == "listen" and step == "retell":
+        turn = _record_answer(db, user, s, mode, heard, words, speech.metrics(words, words[-1]["end"]) if words else {})
+        return {"turn_id": turn.id, "heard": heard, **practice.coverage(db, user, s, heard)}
 
     raise HTTPException(400, detail={"code": "bad_item", "message": "Étape inconnue."})

@@ -13,6 +13,7 @@ loadVoices();
 if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', loadVoices);
 
 const BETTER = /premium|enhanced|neural|natural|siri/i;
+let current = null; // phrase en cours (voir speak)
 
 function pickVoice(lang) {
   const norm = v => v.lang.replace('_', '-').toLowerCase();
@@ -40,9 +41,17 @@ export function speak(text, { lang = 'en', rate } = {}) {
   const voice = pickVoice(code);
   if (voice) u.voice = voice;
   u.rate = Math.min(2, Math.max(0.5, rate ?? s.voice_rate ?? 1));
+  // Chrome peut « oublier » une phrase en cours (fin jamais signalée) : on garde une référence,
+  // et un délai de secours, calculé sur la longueur du texte, termine l'attente.
+  current = u;
+  const words = text.split(/\s+/).length;
+  const safety = (words / (2.6 * u.rate)) * 1000 + 2500;
   return new Promise(resolve => {
-    u.onend = resolve;
-    u.onerror = resolve;
+    let timer;
+    const done = () => { clearTimeout(timer); if (current === u) current = null; resolve(); };
+    u.onend = done;
+    u.onerror = done;
+    timer = setTimeout(done, safety);
     speechSynthesis.speak(u);
   });
 }

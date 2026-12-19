@@ -14,14 +14,14 @@ from app.data.db import get_db
 from app.data.models import Card, User
 from app.learner import cards
 from app.speech import transcribe as speech
-from app.tutor import claude, service
+from app.tutor import claude, practice, service
 
 router = APIRouter(tags=["sessions"])
 MAX_UPLOAD = 25 * 1024 * 1024
 
 
 class SessionIn(BaseModel):
-    kind: Literal["tell", "vocabulary", "grammar", "pronunciation"] = "tell"
+    kind: Literal["tell", "vocabulary", "grammar", "pronunciation", "fluency", "listen", "roleplay"] = "tell"
     theme: str | None = None
 
 
@@ -29,15 +29,28 @@ class TextTurnIn(BaseModel):
     text: str = Field(min_length=1, max_length=5000)
 
 
-Step = Literal["recall", "sentence", "item", "pair", "word"]
+Step = Literal["recall", "sentence", "item", "pair", "word", "question", "retell"]
 
 
 class AnswerIn(BaseModel):
     step: Step
     index: int = Field(ge=0, le=50)
-    text: str = Field(max_length=1000)
+    text: str = Field(max_length=5000)
     duration_ms: int | None = Field(default=None, ge=0, le=600_000)
     played: str | None = Field(default=None, max_length=100)
+
+
+class ReplyIn(BaseModel):
+    turn_id: str
+
+
+class WordsIn(BaseModel):
+    words: list[str] = Field(min_length=1, max_length=15)
+
+
+def _require(s, kind: str):
+    if s.kind != kind:
+        raise HTTPException(400, detail={"code": "bad_item", "message": "Pas pour ce type de séance."})
 
 
 class ReviewIn(BaseModel):
@@ -156,12 +169,72 @@ def answer_voice(
     finally:
         if os.path.exists(path):
             os.remove(path)
-    if result["metrics"]["duration_s"] > 60:
+    if result["metrics"]["duration_s"] > (180 if step == "retell" else 60):
         raise HTTPException(413, detail={"code": "audio_too_long", "message": "Réponse trop longue."})
     if not result["words"]:
         raise HTTPException(422, detail={"code": "no_speech", "message": "Aucune parole détectée."})
-    body = AnswerIn(step=step, index=index, text=result["text"][:1000], duration_ms=duration_ms)
+    body = AnswerIn(step=step, index=index, text=result["text"][:5000], duration_ms=duration_ms)
     return _answer(db, user, s, body, "voice", result["words"])
+
+
+@router.post("/sessions/{session_id}/reply")
+def roleplay_reply(session_id: str, body: ReplyIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Conversation : réplique du personnage après le tour de l'apprenant."""
+    s = service.get_session(db, user, session_id)
+    _require(s, "roleplay")
+    turn = service.get_turn(db, user, body.turn_id)
+    if turn.session_id != s.id:
+        raise service.not_found("Réplique")
+    try:
+        result = practice.roleplay_reply(db, user, s, turn)
+    except claude.TutorUnavailable as exc:
+        db.commit()
+        raise tutor_down(exc) from exc
+    db.commit()
+    return result
+
+
+@router.post("/sessions/{session_id}/help")
+def roleplay_help(session_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    s = service.get_session(db, user, session_id)
+    _require(s, "roleplay")
+    try:
+        result = practice.roleplay_help(db, user, s)
+    except claude.TutorUnavailable as exc:
+        db.commit()
+        raise tutor_down(exc) from exc
+    db.commit()
+    return result
+
+
+@router.post("/sessions/{session_id}/feedback")
+def roleplay_feedback(session_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Conversation : analyse détaillée de toutes les répliques de l'apprenant."""
+    s = service.get_session(db, user, session_id)
+    _require(s, "roleplay")
+    turn = practice.combined_turn(db, user, s)
+    try:
+        result = service.full(db, user, turn)
+    except claude.TutorUnavailable as exc:
+        db.commit()
+        raise tutor_down(exc) from exc
+    db.commit()
+    return {**result, "goal": s.topic["goal"], "goal_reached": bool(s.topic.get("goal_reached")), "turn_id": turn.id}
+
+
+@router.post("/sessions/{session_id}/words")
+def listen_words(session_id: str, body: WordsIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Écouter et reformuler : mots inconnus touchés dans le texte -> fiches."""
+    s = service.get_session(db, user, session_id)
+    _require(s, "listen")
+    words = [w.strip()[:60] for w in body.words if w.strip()]
+    try:
+        made = practice.word_cards(db, user, s, words)
+    except claude.TutorUnavailable as exc:
+        db.commit()
+        raise tutor_down(exc) from exc
+    db.commit()
+    return {"cards_created": made}
 
 
 @router.post("/turns/{turn_id}/spots")

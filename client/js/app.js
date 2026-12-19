@@ -11,6 +11,9 @@ import { renderSettings } from './screens/settings.js';
 import { renderAdmin } from './screens/admin.js';
 import { renderTell } from './screens/tell.js';
 import { renderExercise } from './screens/exercise.js';
+import { renderFluency } from './screens/fluency.js';
+import { renderListen } from './screens/listen.js';
+import { renderRoleplay } from './screens/roleplay.js';
 
 export const state = { user: null, settings: null, offline: false };
 
@@ -36,6 +39,9 @@ const SCREENS = {
   vocabulary: renderExercise('vocabulary'),
   grammar: renderExercise('grammar'),
   pronunciation: renderExercise('pronunciation'),
+  fluency: renderFluency,
+  listen: renderListen,
+  roleplay: renderRoleplay,
 };
 
 export function navigate(route) {

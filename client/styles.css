@@ -247,3 +247,27 @@ details.card summary { cursor: pointer; font-weight: 500; }
 .w-ok { color: var(--ok); }
 .w-unclear { color: var(--warn); font-weight: 600; }
 .w-missed { color: var(--muted); text-decoration: line-through; }
+
+/* Étape 4 */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.timer.big { font-size: 3rem; }
+.chip.on { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.bar-row { display: grid; grid-template-columns: 4.5rem 1fr 2.5rem; align-items: center; gap: 8px; margin: 6px 0; }
+.bar { height: 12px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
+table.metrics { width: 100%; border-collapse: collapse; margin-top: 12px; font-variant-numeric: tabular-nums; }
+table.metrics th, table.metrics td { padding: 6px 4px; text-align: center; border-top: 1px solid var(--surface-2); }
+table.metrics th[scope=row] { text-align: left; font-weight: 500; }
+ul.points { list-style: none; padding: 0; margin: 0; }
+ul.points li { padding: 4px 0; }
+ul.points li.yes span[aria-hidden] { color: var(--ok); font-weight: 700; }
+ul.points li.no { color: var(--muted); }
+.tappable-words .word { background: none; border: none; padding: 0; font: inherit; color: inherit; cursor: pointer; border-radius: 4px; }
+.tappable-words .word.on { background: var(--warn-bg); color: var(--warn); }
+.thread { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.bubble { max-width: 85%; padding: 10px 12px; border-radius: 16px; position: relative; }
+.bubble p { margin: 0; }
+.bubble.ai { align-self: flex-start; background: var(--surface-2); border-bottom-left-radius: 4px; }
+.bubble.me { align-self: flex-end; background: var(--accent); color: var(--surface); border-bottom-right-radius: 4px; }
+.note-dot { position: absolute; top: -4px; left: -4px; width: 16px; height: 16px; border-radius: 50%; background: var(--warn); border: 2px solid var(--surface); cursor: pointer; padding: 0; }
+.bubble.me .note-text { margin-top: 6px; background: var(--surface); color: var(--text, inherit); padding: 6px 8px; border-radius: 8px; }

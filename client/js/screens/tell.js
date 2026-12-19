@@ -6,16 +6,13 @@ import { t } from '../i18n.js';
 import { recordingSupported, startRecording } from '../recorder.js';
 import { busy, errorText, h, icon, showError } from '../ui.js';
 import { speak, speakButtons, stopSpeaking } from '../voice.js';
+import { analysisParts, fill } from '../feedback.js';
 
 const MAX_SECONDS = 240;
 
 function fmt(seconds) {
   const s = Math.floor(seconds);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-
-function fill(text, values) {
-  return text.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '');
 }
 
 function spinner(label) {
@@ -42,7 +39,6 @@ export function renderTell(root) {
   let session = null;
   let attempt = 0;
   const explLang = () => state.settings?.explanation_lang || 'en';
-  const readExpl = (text) => { if (state.settings?.read_explanations) speak(text, { lang: explLang() }); };
 
   const head = h('div', { class: 'header' },
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('quit'), onclick: quit }, icon('close')),
@@ -270,59 +266,8 @@ export function renderTell(root) {
     });
   }
 
-  function correctionCard(c) {
-    const contest = h('button', {
-      class: 'linkish small', type: 'button',
-      onclick: async e => {
-        const b = e.currentTarget;
-        try { await api('POST', `/observations/${c.id}/contest`); b.replaceWith(h('span', { class: 'small muted' }, t('contested'))); } catch { /* sans gravité */ }
-      },
-    }, t('contest'));
-    return h('div', { class: 'card correction' },
-      h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', { class: 'pill' }, c.skill), contest),
-      h('p', { class: 'wrong' }, c.original),
-      h('p', { class: 'right' }, c.corrected, speakButtons(c.corrected)),
-      h('p', { class: 'small' }, c.explanation),
-    );
-  }
-
   function corrections(turn, a) {
-    stopSpeaking();
-    const parts = [h('h2', {}, t('corrections'))];
-    if (a.economy) parts.push(h('p', { class: 'notice warn small' }, t('economyNotice')));
-    else if (a.budget_warning) parts.push(h('p', { class: 'notice warn small' }, t('budgetWarning')));
-    if (a.corrections.length) parts.push(...a.corrections.map(correctionCard));
-    else parts.push(h('div', { class: 'card' }, h('p', {}, t('noCorrections'))));
-
-    parts.push(
-      h('h2', {}, t('naturalVersion')),
-      h('div', { class: 'card' }, h('p', { class: 'transcript' }, a.natural_version), speakButtons(a.natural_version)),
-    );
-    if (a.pronunciation.length) {
-      const tip = h('p', { class: 'small', hidden: true });
-      parts.push(
-        h('h2', {}, t('pronunciation')),
-        h('div', { class: 'card' },
-          h('p', { class: 'small muted', style: 'margin-top:0' }, t('pronunciationHelp')),
-          h('div', { class: 'chips' }, a.pronunciation.map(p => h('button', {
-            class: 'chip', type: 'button',
-            onclick: () => {
-              speak(p.word, { rate: state.settings?.pronunciation_rate });
-              tip.hidden = false;
-              tip.textContent = `${p.word} · ${p.skill} : ${p.tip}`;
-            },
-          }, p.word))),
-          tip,
-        ),
-      );
-    }
-    if (a.positives.length) {
-      parts.push(h('h2', {}, t('positives')), h('div', { class: 'card' }, h('ul', {}, a.positives.map(x => h('li', {}, x)))));
-    }
-    if (a.details.length) {
-      parts.push(h('details', { class: 'card' }, h('summary', {}, `${t('details')} (${a.details.length})`), ...a.details.map(correctionCard)));
-    }
-    if (a.cards_created) parts.push(h('p', { class: 'notice ok small' }, fill(t('cardsAdded'), { n: a.cards_created })));
+    const parts = analysisParts(a);
     parts.push(
       h('div', { class: 'stack', style: 'margin-top:12px' },
         h('button', { class: 'btn primary block', type: 'button', onclick: () => topicScreen() }, icon('redo'), t('sayItBetter')),
@@ -330,8 +275,6 @@ export function renderTell(root) {
       ),
     );
     show(...parts);
-    if (state.settings?.auto_read) speak(a.natural_version);
-    if (a.corrections[0]) readExpl(a.corrections[0].explanation);
   }
 
   // ------------------------------------------------------------ Fin

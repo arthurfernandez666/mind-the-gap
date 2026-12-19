@@ -8,7 +8,7 @@ const MAX_SECONDS = 30;
 
 // onSubmit({ audio, ext } | { text }, durationMs) : appelé une fois par réponse.
 // voiceOnly : pas de clavier (prononciation).
-export function answerBox({ onSubmit, voiceOnly = false, placeholder = '' }) {
+export function answerBox({ onSubmit, voiceOnly = false, placeholder = '', maxSeconds = MAX_SECONDS, multiline = false }) {
   const shownAt = performance.now();
   let rec = null;
   let timer = null;
@@ -17,9 +17,11 @@ export function answerBox({ onSubmit, voiceOnly = false, placeholder = '' }) {
 
   const mic = h('button', { class: 'mic small', type: 'button', 'aria-label': t('tapToStart') }, icon('mic'));
   const status = h('p', { class: 'small muted', 'aria-live': 'polite' }, canRecord ? t('tapToAnswer') : '');
-  const input = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder, enterkeyhint: 'send' });
+  const input = multiline
+    ? h('textarea', { rows: 5, placeholder, 'aria-label': placeholder || t('typeInstead') })
+    : h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder, enterkeyhint: 'send', 'aria-label': placeholder || t('typeInstead') });
   const send = h('button', { class: 'btn primary', type: 'submit' }, t('sendAnswer'));
-  const form = h('form', { class: 'row answer-text', hidden: canRecord },
+  const form = h('form', { class: multiline ? 'stack answer-text' : 'row answer-text', hidden: canRecord },
     input, send);
   const typeBtn = h('button', { class: 'linkish small', type: 'button', onclick: () => { form.hidden = false; typeBtn.remove(); input.focus(); } }, t('typeInstead'));
 
@@ -58,7 +60,9 @@ export function answerBox({ onSubmit, voiceOnly = false, placeholder = '' }) {
     const start = Date.now();
     status.textContent = t('listening');
     timer = setInterval(() => {
-      if ((Date.now() - start) / 1000 >= MAX_SECONDS) mic.click();
+      const left = maxSeconds - (Date.now() - start) / 1000;
+      if (maxSeconds > MAX_SECONDS) status.textContent = `${t('listening')} ${Math.max(0, Math.ceil(left))} s`;
+      if (left <= 0) mic.click();
     }, 500);
   });
 

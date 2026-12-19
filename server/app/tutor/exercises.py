@@ -199,7 +199,8 @@ JUDGE_SYSTEM = (
     "recogniser: ignore punctuation, capital letters and fillers. Accept any answer that is correct, natural and "
     "fits the exercise, even if it differs from the expected answers. corrected: the best correct version of what "
     "the learner tried to say (the learner's answer itself if it is correct). feedback: one short sentence in the "
-    "explanation language: say what was wrong and why, or confirm briefly."
+    "explanation language: say what was wrong and why, or confirm briefly. In French, address the learner with "
+    "\"tu\", never \"vous\"."
 )
 
 

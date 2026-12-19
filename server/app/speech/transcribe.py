@@ -49,6 +49,8 @@ def metrics(words: list[dict], duration: float) -> dict:
         "wpm": round(len(spoken) / speaking * 60) if speaking > 5 else None,
         "fillers": fillers,
         "long_pauses": len(pauses),
+        # longueur moyenne des segments sans pause longue (en mots)
+        "mean_run": round(len(spoken) / (len(pauses) + 1), 1) if spoken else 0,
     }
 
 

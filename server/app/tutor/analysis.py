@@ -80,15 +80,24 @@ def learner_context(native: str, explanation_lang: str, accent: str | None, form
         f"Learner profile: native language {LANG_NAMES.get(native, 'unknown')}; "
         f"target variety {'British' if accent == 'uk' else 'American'} English; register {formality}.\n"
         f"Explanation language: {LANG_NAMES.get(explanation_lang, 'English')}."
+        + (" In French, always address the learner informally with \"tu\", never \"vous\"." if explanation_lang == "fr" else "")
     )
 
 
-def task_context(topic: dict, mode: str) -> str:
-    questions = "; ".join(topic.get("questions", []))
-    return (
-        f"Task: speak about \"{topic.get('title', '')}\" ({questions}).\n"
-        f"Mode: {'written (the learner typed this)' if mode == 'text' else 'spoken (speech recogniser transcript)'}."
-    )
+def task_context(topic: dict, mode: str, kind: str = "tell") -> str:
+    mode_line = f"Mode: {'written (the learner typed this)' if mode == 'text' else 'spoken (speech recogniser transcript)'}."
+    if kind == "listen":
+        return f"Task: summarise out loud a passage the learner just heard.\nPassage heard:\n{topic.get('text', '')}\n{mode_line}"
+    if kind == "roleplay":
+        return (
+            f"Task: role-play. {topic.get('situation', '')} Learner's role: {topic.get('learner_role', '')}; "
+            f"other person: {topic.get('ai_role', '')}; learner's goal: {topic.get('goal', '')}.\n"
+            "The transcript contains only the learner's successive lines, one per line (the other person's lines are not "
+            "included). natural_version: rewrite the learner's lines, one per line, as a fluent speaker would say them.\n"
+            f"{mode_line}"
+        )
+    questions = "; ".join(q if isinstance(q, str) else q.get("question", "") for q in topic.get("questions", []))
+    return f"Task: speak about \"{topic.get('title', '')}\" ({questions}).\n{mode_line}"
 
 
 def find_span(text: str, quote: str) -> list[int] | None:
