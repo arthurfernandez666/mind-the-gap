@@ -1,7 +1,7 @@
 /* Service worker : met l'interface en cache pour qu'elle s'ouvre même serveur éteint.
    Réseau d'abord avec délai court, sinon copie en cache. Les appels à l'API ne sont jamais mis en cache.
    Changer VERSION à chaque publication pour que les appareils installés récupèrent la mise à jour. */
-const VERSION = 'mind-the-gap-v2';
+const VERSION = 'mind-the-gap-v3';
 const ASSETS = [
   './', 'index.html', 'styles.css', 'config.js', 'manifest.webmanifest', 'icons/icon.svg',
   'js/app.js', 'js/api.js', 'js/i18n.js', 'js/passkey.js', 'js/ui.js',
@@ -11,6 +11,8 @@ const ASSETS = [
   'js/screens/review.js',
   'js/voice.js',
   'js/recorder.js',
+  'js/answer.js',
+  'js/screens/exercise.js',
 ];
 
 self.addEventListener('install', e => {

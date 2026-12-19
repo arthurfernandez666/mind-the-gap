@@ -539,6 +539,11 @@ client/
 - **Voix du navigateur** (synthèse intégrée, vitesse réglable) en attendant la voix neuronale du serveur.
 - **« À toi de corriger »** : indice par passage souligné ; redire seulement le passage à l'oral viendra plus tard (en attendant, « Redis-le mieux » refait tout le sujet).
 
+### Écarts assumés en V1 (étape 3)
+- **Exercices préparés à la demande** par Claude Haiku au début de chaque séance (~5 à 11 s d'attente), d'après les erreurs des 60 derniers jours ; sans données, d'après les pièges connus de la langue maternelle. Pas encore de banque d'exercices relus ni de calcul de maîtrise (étape 5).
+- **Vérification des réponses** : d'abord locale (instantanée, sans coût) ; Claude Haiku seulement si la réponse n'est pas exactement attendue (grammaire, phrase libre).
+- **Prononciation mesurée par l'intelligibilité** : un mot compte comme réussi quand Whisper le reconnaît. Ce n'est pas une évaluation phonétique : Whisper est peu fiable sur un mot court isolé (il entend par exemple « think » pour « sink »), d'où le travail des paires minimales à l'écoute seulement. Une vraie notation phonétique (GOP / modèle de phonèmes) viendra plus tard si besoin.
+
 ## 10. Phasage proposé
 1. **V1 (moi seul, Mac + Tailscale)** : **tout le cœur pédagogique** : auth complète (invitation, mot de passe, passkey) ; **les 8 types de séance** et tous les thèmes ; test de positionnement ; réponses orales et écrites avec vitesse réglable ; fiches FSRS ; progression. Construite dans cet ordre, pour pouvoir l'utiliser tôt :
    1. socle : auth, réglages, enregistrement + transcription, voix ;

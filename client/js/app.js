@@ -10,6 +10,7 @@ import { renderToday, renderSessions, renderReview, renderProgress } from './scr
 import { renderSettings } from './screens/settings.js';
 import { renderAdmin } from './screens/admin.js';
 import { renderTell } from './screens/tell.js';
+import { renderExercise } from './screens/exercise.js';
 
 export const state = { user: null, settings: null, offline: false };
 
@@ -32,6 +33,9 @@ const SCREENS = {
   settings: renderSettings,
   admin: renderAdmin,
   tell: renderTell,
+  vocabulary: renderExercise('vocabulary'),
+  grammar: renderExercise('grammar'),
+  pronunciation: renderExercise('pronunciation'),
 };
 
 export function navigate(route) {

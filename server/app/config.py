@@ -3,7 +3,18 @@
 from functools import lru_cache
 
 from pydantic import Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, EnvSettingsSource, SettingsConfigDict
+
+
+class _EnvWithoutClaude(EnvSettingsSource):
+    """Variables d'environnement, sauf les réglages de Claude (ANTHROPIC_*).
+
+    Des outils (SDK, Claude Code) exportent parfois ANTHROPIC_BASE_URL ou ANTHROPIC_API_KEY :
+    ils ne doivent jamais remplacer ceux du fichier .env, sinon un jeton de proxy partirait ailleurs.
+    """
+
+    def __call__(self):
+        return {k: v for k, v in super().__call__().items() if not k.startswith("anthropic_")}
 
 
 class Settings(BaseSettings):
@@ -11,9 +22,8 @@ class Settings(BaseSettings):
 
     @classmethod
     def settings_customise_sources(cls, settings_cls, init_settings, env_settings, dotenv_settings, file_secret_settings):
-        # Le fichier .env passe avant les variables d'environnement : des outils (SDK, Claude Code)
-        # exportent parfois ANTHROPIC_BASE_URL ou ANTHROPIC_API_KEY, qui ne doivent pas écraser nos réglages.
-        return init_settings, dotenv_settings, env_settings, file_secret_settings
+        # Ordre habituel (environnement puis .env), mais les réglages ANTHROPIC_* ne viennent que du .env.
+        return init_settings, _EnvWithoutClaude(settings_cls), dotenv_settings, file_secret_settings
 
     # Comptes
     admin_email: str = Field(description="E-mail du compte administrateur, créé au démarrage s'il n'existe pas.")

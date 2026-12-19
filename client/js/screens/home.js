@@ -1,4 +1,4 @@
-// Les quatre onglets. « Raconter » et les révisions marchent ; les autres séances arrivent aux étapes suivantes.
+// Les quatre onglets. Raconter, Vocabulaire, Grammaire, Prononciation et les révisions marchent ; les autres séances arrivent ensuite.
 
 import { navigate, state } from '../app.js';
 import { t } from '../i18n.js';
@@ -6,7 +6,7 @@ import { api } from '../api.js';
 import { h, icon } from '../ui.js';
 import { renderReviewSession } from './review.js';
 
-const READY = new Set(['tell']);
+const READY = new Set(['tell', 'vocabulary', 'grammar', 'pronunciation']);
 
 const SESSION_ICONS = {
   daily: 'sun', tell: 'mic', fluency: 'bolt', roleplay: 'chat',

@@ -209,33 +209,34 @@ def test_missing_credentials_give_503_not_500(client, monkeypatch):
     assert client.post(f"{API}/turns/{turn['id']}/analysis", headers=auth(me)).status_code == 503
 
 
-def test_client_goes_through_company_proxy(monkeypatch):
+def test_client_goes_through_company_proxy(tmp_path, monkeypatch):
     from app.config import Settings, get_settings
     from app.tutor import claude
 
-    monkeypatch.setitem(Settings.model_config, "env_file", None)
-    monkeypatch.setenv("ADMIN_EMAIL", "admin@example.com")
-    monkeypatch.setenv("JWT_SECRET", "x" * 48)
-    monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://llm-proxy.example.com/anthropic/")
-    monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "proxy-token")
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "ignored-when-token")
-    monkeypatch.setenv("ANTHROPIC_EXTRA_HEADERS", "X-Team: english; X-Cost-Center: 42")
-    get_settings.cache_clear()
-    claude.client.cache_clear()
+    env = tmp_path / ".env"
+
+    def configure(base_url):
+        env.write_text(
+            "ADMIN_EMAIL=admin@example.com\nJWT_SECRET=" + "x" * 48 + f"\nANTHROPIC_BASE_URL={base_url}\n"
+            "ANTHROPIC_AUTH_TOKEN=proxy-token\nANTHROPIC_API_KEY=ignored-when-token\n"
+            "ANTHROPIC_EXTRA_HEADERS=X-Team: english; X-Cost-Center: 42\n"
+        )
+        get_settings.cache_clear()
+        claude.client.cache_clear()
+
+    monkeypatch.setitem(Settings.model_config, "env_file", str(env))
     try:
+        configure("https://llm-proxy.example.com/anthropic/")
         opts = claude.client_options()
         assert opts["base_url"] == "https://llm-proxy.example.com/anthropic"
         assert opts["auth_token"] == "proxy-token" and "api_key" not in opts
         assert opts["default_headers"] == {"X-Team": "english", "X-Cost-Center": "42"}
-        c = claude.client()
-        assert str(c.base_url).startswith("https://llm-proxy.example.com/anthropic")
+        assert str(claude.client().base_url).startswith("https://llm-proxy.example.com/anthropic")
         # une adresse qui finit par /v1 ne donne pas /v1/v1/messages
-        monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://llm-proxy.example.com/anthropic/v1/")
-        get_settings.cache_clear()
+        configure("https://llm-proxy.example.com/anthropic/v1/")
         assert claude.client_options()["base_url"] == "https://llm-proxy.example.com/anthropic"
         # un jeton de proxy sans adresse de proxy n'est jamais envoyé
-        monkeypatch.setenv("ANTHROPIC_BASE_URL", "")
-        get_settings.cache_clear()
+        configure("")
         with pytest.raises(claude.TutorUnavailable):
             claude.client_options()
         # un proxy qui renomme les modèles garde le bon tarif
@@ -245,10 +246,16 @@ def test_client_goes_through_company_proxy(monkeypatch):
         claude.client.cache_clear()
 
 
-def test_env_file_wins_over_exported_variables(tmp_path, monkeypatch):
+def test_claude_settings_only_from_env_file_but_others_from_environment(tmp_path, monkeypatch):
     from app.config import Settings
 
     env = tmp_path / ".env"
-    env.write_text("ADMIN_EMAIL=a@example.com\nJWT_SECRET=" + "x" * 40 + "\nANTHROPIC_BASE_URL=https://proxy.example.com\n")
+    env.write_text("ADMIN_EMAIL=a@example.com\nJWT_SECRET=" + "x" * 40 + "\nANTHROPIC_BASE_URL=https://proxy.example.com\n"
+                   "DATABASE_URL=sqlite:///./data/app.db\n")
     monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://api.anthropic.com")
-    assert Settings(_env_file=str(env)).anthropic_base_url == "https://proxy.example.com"
+    monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "from-shell")
+    monkeypatch.setenv("DATABASE_URL", "sqlite:///./data/test-ui.db")
+    s = Settings(_env_file=str(env))
+    assert s.anthropic_base_url == "https://proxy.example.com"
+    assert s.anthropic_auth_token == ""  # jamais repris de l'environnement
+    assert s.database_url == "sqlite:///./data/test-ui.db"  # le reste : l'environnement passe avant

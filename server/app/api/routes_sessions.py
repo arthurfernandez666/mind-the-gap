@@ -4,7 +4,7 @@ import os
 import tempfile
 from typing import Literal
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -13,6 +13,7 @@ from app.api.deps import current_user
 from app.data.db import get_db
 from app.data.models import Card, User
 from app.learner import cards
+from app.speech import transcribe as speech
 from app.tutor import claude, service
 
 router = APIRouter(tags=["sessions"])
@@ -20,12 +21,23 @@ MAX_UPLOAD = 25 * 1024 * 1024
 
 
 class SessionIn(BaseModel):
-    kind: Literal["tell"] = "tell"
+    kind: Literal["tell", "vocabulary", "grammar", "pronunciation"] = "tell"
     theme: str | None = None
 
 
 class TextTurnIn(BaseModel):
     text: str = Field(min_length=1, max_length=5000)
+
+
+Step = Literal["recall", "sentence", "item", "pair", "word"]
+
+
+class AnswerIn(BaseModel):
+    step: Step
+    index: int = Field(ge=0, le=50)
+    text: str = Field(max_length=1000)
+    duration_ms: int | None = Field(default=None, ge=0, le=600_000)
+    played: str | None = Field(default=None, max_length=100)
 
 
 class ReviewIn(BaseModel):
@@ -42,9 +54,28 @@ def today(user: User = Depends(current_user), db: Session = Depends(get_db)):
     return {"cards_due": cards.due_count(db, user), "budget": claude.budget_state(db, user)}
 
 
+def save_upload(audio: UploadFile) -> str:
+    """Copie l'audio dans un fichier temporaire (à supprimer par l'appelant)."""
+    fd, path = tempfile.mkstemp(prefix="mtg-", suffix=os.path.splitext(audio.filename or "")[1] or ".audio")
+    size = 0
+    with os.fdopen(fd, "wb") as out:
+        while chunk := audio.file.read(1024 * 1024):
+            size += len(chunk)
+            if size > MAX_UPLOAD:
+                out.close()
+                os.remove(path)
+                raise HTTPException(413, detail={"code": "audio_too_long", "message": "Enregistrement trop lourd."})
+            out.write(chunk)
+    return path
+
+
 @router.post("/sessions")
 def create_session(body: SessionIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    s = service.create_session(db, user, body.kind, body.theme)
+    try:
+        s = service.create_session(db, user, body.kind, body.theme)
+    except claude.TutorUnavailable as exc:
+        db.commit()  # garde la consommation enregistrée
+        raise tutor_down(exc) from exc
     db.commit()
     return service.session_view(s)
 
@@ -63,15 +94,8 @@ def voice_turn(
 ):
     s = service.get_session(db, user, session_id)
     # L'audio passe par un fichier temporaire, supprimé juste après la transcription.
-    fd, path = tempfile.mkstemp(prefix="mtg-", suffix=os.path.splitext(audio.filename or "")[1] or ".audio")
+    path = save_upload(audio)
     try:
-        size = 0
-        with os.fdopen(fd, "wb") as out:
-            while chunk := audio.file.read(1024 * 1024):
-                size += len(chunk)
-                if size > MAX_UPLOAD:
-                    raise HTTPException(413, detail={"code": "audio_too_long", "message": "Enregistrement trop lourd."})
-                out.write(chunk)
         try:
             turn = service.add_voice_turn(db, user, s, path)
         except HTTPException:
@@ -91,6 +115,53 @@ def text_turn(session_id: str, body: TextTurnIn, user: User = Depends(current_us
     turn = service.add_text_turn(db, user, s, body.text)
     db.commit()
     return service.turn_view(turn)
+
+
+def _answer(db, user, s, body: AnswerIn, mode: str, words: list) -> dict:
+    try:
+        result = service.answer(db, user, s, step=body.step, index=body.index, text=body.text, words=words, mode=mode,
+                                duration_ms=body.duration_ms, played=body.played)
+    except claude.TutorUnavailable as exc:
+        db.commit()
+        raise tutor_down(exc) from exc
+    db.commit()
+    return result
+
+
+@router.post("/sessions/{session_id}/answers")
+def answer_text(session_id: str, body: AnswerIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Réponse à un exercice, écrite (ou choix d'une paire minimale)."""
+    s = service.get_session(db, user, session_id)
+    return _answer(db, user, s, body, "text", [])
+
+
+@router.post("/sessions/{session_id}/answers/audio")
+def answer_voice(
+    session_id: str,
+    step: Step = Form(...),
+    index: int = Form(..., ge=0, le=50),
+    duration_ms: int | None = Form(default=None),
+    audio: UploadFile = File(...),
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    """Réponse orale à un exercice : transcrite ici, puis vérifiée comme une réponse écrite."""
+    s = service.get_session(db, user, session_id)
+    path = save_upload(audio)
+    try:
+        try:
+            result = speech.transcribe(path)
+        except Exception as exc:
+            raise HTTPException(422, detail={"code": "bad_audio", "message": "Audio illisible."}) from exc
+    finally:
+        if os.path.exists(path):
+            os.remove(path)
+    if result["metrics"]["duration_s"] > 60:
+        raise HTTPException(413, detail={"code": "audio_too_long", "message": "Réponse trop longue."})
+    if not result["words"]:
+        raise HTTPException(422, detail={"code": "no_speech", "message": "Aucune parole détectée."})
+    body = AnswerIn(step=step, index=index, text=result["text"][:1000], duration_ms=duration_ms)
+    return _answer(db, user, s, body, "voice", result["words"])
 
 
 @router.post("/turns/{turn_id}/spots")

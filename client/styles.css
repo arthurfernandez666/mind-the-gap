@@ -236,3 +236,14 @@ details.card summary { cursor: pointer; font-weight: 500; }
 .btn.bad { color: var(--bad); }
 .btn.warn { color: var(--warn); }
 .btn.ok { color: var(--ok); }
+
+/* Exercices */
+.mic.small { width: 72px; height: 72px; }
+.mic.small svg { width: 30px; height: 30px; }
+.answer-box { margin: 12px 0; }
+.answer-text { gap: 8px; margin-top: 8px; }
+.answer-text input { flex: 1; }
+.stress strong { color: var(--accent); }
+.w-ok { color: var(--ok); }
+.w-unclear { color: var(--warn); font-weight: 600; }
+.w-missed { color: var(--muted); text-decoration: line-through; }
