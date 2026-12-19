@@ -20,7 +20,11 @@ class Echo(BaseModel):
 
 def main() -> int:
     s = get_settings()
-    opts = claude.client_options()
+    try:
+        opts = claude.client_options()
+    except claude.TutorUnavailable as exc:
+        print(f"Configuration refusée : {exc}")
+        return 1
     host = urlparse(opts.get("base_url", "https://api.anthropic.com")).netloc
     auth = "jeton (Bearer)" if "auth_token" in opts else "clé d'API" if "api_key" in opts else "connexion de la machine"
     print(f"Point d'accès : {host} · authentification : {auth} · en-têtes en plus : {len(opts.get('default_headers', {}))}")

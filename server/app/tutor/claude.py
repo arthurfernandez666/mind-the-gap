@@ -44,8 +44,13 @@ def client_options() -> dict:
     s = get_settings()
     options = {"max_retries": 2, "timeout": 90}
     if s.anthropic_base_url:
-        options["base_url"] = s.anthropic_base_url.rstrip("/")
+        # Le SDK ajoute lui-même « /v1/messages » : on retire un « /v1 » final pour éviter « /v1/v1 ».
+        base = s.anthropic_base_url.rstrip("/")
+        options["base_url"] = base[:-3] if base.endswith("/v1") else base
     if s.anthropic_auth_token:
+        # Un jeton de proxy n'est jamais envoyé ailleurs qu'au proxy.
+        if not s.anthropic_base_url:
+            raise TutorUnavailable("ANTHROPIC_AUTH_TOKEN est rempli mais ANTHROPIC_BASE_URL est vide : appel refusé.")
         options["auth_token"] = s.anthropic_auth_token
     elif s.anthropic_api_key:
         options["api_key"] = s.anthropic_api_key

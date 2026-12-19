@@ -9,6 +9,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
+    @classmethod
+    def settings_customise_sources(cls, settings_cls, init_settings, env_settings, dotenv_settings, file_secret_settings):
+        # Le fichier .env passe avant les variables d'environnement : des outils (SDK, Claude Code)
+        # exportent parfois ANTHROPIC_BASE_URL ou ANTHROPIC_API_KEY, qui ne doivent pas écraser nos réglages.
+        return init_settings, dotenv_settings, env_settings, file_secret_settings
+
     # Comptes
     admin_email: str = Field(description="E-mail du compte administrateur, créé au démarrage s'il n'existe pas.")
     jwt_secret: str = Field(min_length=32, description="Secret de signature des jetons d'accès.")

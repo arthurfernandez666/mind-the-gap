@@ -229,8 +229,26 @@ def test_client_goes_through_company_proxy(monkeypatch):
         assert opts["default_headers"] == {"X-Team": "english", "X-Cost-Center": "42"}
         c = claude.client()
         assert str(c.base_url).startswith("https://llm-proxy.example.com/anthropic")
+        # une adresse qui finit par /v1 ne donne pas /v1/v1/messages
+        monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://llm-proxy.example.com/anthropic/v1/")
+        get_settings.cache_clear()
+        assert claude.client_options()["base_url"] == "https://llm-proxy.example.com/anthropic"
+        # un jeton de proxy sans adresse de proxy n'est jamais envoyé
+        monkeypatch.setenv("ANTHROPIC_BASE_URL", "")
+        get_settings.cache_clear()
+        with pytest.raises(claude.TutorUnavailable):
+            claude.client_options()
         # un proxy qui renomme les modèles garde le bon tarif
         assert claude.prices("anthropic/claude-haiku-5-5") == claude.PRICES["claude-haiku-5-5"]
     finally:
         get_settings.cache_clear()
         claude.client.cache_clear()
+
+
+def test_env_file_wins_over_exported_variables(tmp_path, monkeypatch):
+    from app.config import Settings
+
+    env = tmp_path / ".env"
+    env.write_text("ADMIN_EMAIL=a@example.com\nJWT_SECRET=" + "x" * 40 + "\nANTHROPIC_BASE_URL=https://proxy.example.com\n")
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://api.anthropic.com")
+    assert Settings(_env_file=str(env)).anthropic_base_url == "https://proxy.example.com"
